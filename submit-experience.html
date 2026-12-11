@@ -19,7 +19,9 @@
       --red: #a52b35;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -52,7 +54,11 @@
       text-decoration: none;
     }
 
-    nav { display: flex; flex-wrap: wrap; gap: 16px; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
 
     nav a {
       color: #34445a;
@@ -80,7 +86,10 @@
       margin: 0 0 12px;
     }
 
-    .intro { max-width: 850px; margin-bottom: 25px; }
+    .intro {
+      max-width: 850px;
+      margin-bottom: 25px;
+    }
 
     .notice {
       background: #edf4ff;
@@ -120,9 +129,15 @@
       margin: 10px 0 14px;
     }
 
+    /* Horizontal table scrolling */
     .table-wrap {
+      display: block;
       width: 100%;
+      max-width: 100%;
       overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: white;
@@ -136,7 +151,8 @@
       font-size: 13px;
     }
 
-    th, td {
+    th,
+    td {
       border-right: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       padding: 10px;
@@ -153,11 +169,13 @@
       height: 95px;
     }
 
-    th.identity, td.identity {
+    th.identity,
+    td.identity {
       min-width: 210px;
       text-align: left;
     }
 
+    /* Sticky first column on desktop */
     th.identity {
       position: sticky;
       left: 0;
@@ -222,7 +240,10 @@
       cursor: not-allowed;
     }
 
-    .primary-btn { color: white; background: var(--blue); }
+    .primary-btn {
+      color: white;
+      background: var(--blue);
+    }
 
     .secondary-btn {
       color: var(--navy);
@@ -254,7 +275,9 @@
       margin: 18px 0;
     }
 
-    .consent input { margin-top: 5px; }
+    .consent input {
+      margin-top: 5px;
+    }
 
     .submit-area {
       display: flex;
@@ -308,13 +331,65 @@
       text-decoration: none;
     }
 
+    /* Mobile layout and horizontal scrolling fix */
     @media (max-width: 700px) {
-      main { margin-top: 25px; padding: 0 12px; }
-      h1 { font-size: 26px; }
-      .section { padding: 15px; }
-      header { padding: 14px; }
-      nav { gap: 10px; }
-      nav a { font-size: 12px; }
+      main {
+        margin-top: 25px;
+        padding: 0 12px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      .section {
+        padding: 15px;
+      }
+
+      header {
+        padding: 14px;
+      }
+
+      nav {
+        gap: 10px;
+      }
+
+      nav a {
+        font-size: 12px;
+      }
+
+      /* Allow the table to move freely on mobile */
+      .table-wrap {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: scroll !important;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
+        overscroll-behavior-x: contain;
+        scrollbar-width: auto;
+      }
+
+      .table-wrap table {
+        width: max-content;
+        min-width: 100%;
+      }
+
+      /* Do not freeze the first column on mobile */
+      th.identity,
+      td.identity {
+        position: static !important;
+        left: auto !important;
+      }
+
+      .table-instructions::after {
+        content: " Swipe left or right on the table to view all columns.";
+        display: block;
+        font-weight: 700;
+        color: var(--blue);
+        margin-top: 7px;
+      }
     }
   </style>
 </head>
@@ -363,6 +438,7 @@
           <h2>Loan App Details</h2>
           <p>Enter each loan app in a separate row.</p>
         </div>
+
         <button type="button" class="secondary-btn" id="addAppBtn">
           + Add Another Loan App
         </button>
@@ -393,9 +469,11 @@
 
     <div class="section">
       <h2>Additional Details</h2>
+
       <label class="field-label" for="description">
         Share any additional information (optional)
       </label>
+
       <textarea id="description" name="description"
         placeholder="You may share relevant details about your experience. Please do not include sensitive personal information."></textarea>
     </div>
@@ -422,7 +500,8 @@
 
       <div class="honeypot" aria-hidden="true">
         <label for="website">Leave this field empty</label>
-        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        <input type="text" id="website" name="website"
+          tabindex="-1" autocomplete="off">
       </div>
 
       <div id="message" role="status" aria-live="polite"></div>
@@ -490,11 +569,10 @@
   const body = document.getElementById("matrixBody");
   const message = document.getElementById("message");
   const submitBtn = document.getElementById("submitBtn");
+  const iframe = document.getElementById("submissionFrame");
 
   let appCount = 0;
   let pendingSubmission = false;
-
-  document.querySelectorAll("#formStartedAt").forEach(el => el.remove());
 
   const startedAt = document.createElement("input");
   startedAt.type = "hidden";
@@ -509,7 +587,7 @@
   appsPayload.id = "appsPayload";
   form.appendChild(appsPayload);
 
-  // Build all 22 indicator columns.
+  // Create the 22 indicator columns.
   CATEGORIES.forEach(category => {
     const th = document.createElement("th");
     th.textContent = category;
@@ -519,12 +597,18 @@
   function showMessage(text, type) {
     message.textContent = text;
     message.className = type;
-    message.scrollIntoView({ behavior: "smooth", block: "center" });
+    message.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
   }
 
   function addAppRow() {
     if (appCount >= 30) {
-      showMessage("You can submit a maximum of 30 loan apps at a time.", "error");
+      showMessage(
+        "You can submit a maximum of 30 loan apps at a time.",
+        "error"
+      );
       return;
     }
 
@@ -547,6 +631,7 @@
     removeButton.type = "button";
     removeButton.className = "remove-row";
     removeButton.textContent = "Remove this row";
+
     removeButton.addEventListener("click", () => {
       row.remove();
       renumberRows();
@@ -630,7 +715,8 @@
 
       if (yesCount === 0) {
         throw new Error(
-          "Please select Yes for at least one indicator for " + appName + "."
+          "Please select Yes for at least one indicator for " +
+          appName + "."
         );
       }
 
@@ -645,7 +731,10 @@
     return apps;
   }
 
-  document.getElementById("addAppBtn").addEventListener("click", addAppRow);
+  document.getElementById("addAppBtn").addEventListener(
+    "click",
+    addAppRow
+  );
 
   form.addEventListener("submit", event => {
     event.preventDefault();
@@ -693,7 +782,10 @@
       submitBtn.disabled = true;
       submitBtn.textContent = "Submitting...";
 
-      showMessage("Submitting your information. Please wait...", "success");
+      showMessage(
+        "Submitting your information. Please wait...",
+        "success"
+      );
 
       submitForm.submit();
 
@@ -701,13 +793,14 @@
 
     } catch (error) {
       showMessage(
-        error.message || "Please check your entries and try again.",
+        error.message ||
+        "Please check your entries and try again.",
         "error"
       );
     }
   });
 
-  // Process the Apps Script response.
+  // Receive the Apps Script response.
   window.addEventListener("message", event => {
     const allowedOrigins = [
       "https://script.google.com",
@@ -715,7 +808,11 @@
     ];
 
     if (!allowedOrigins.includes(event.origin)) return;
-    if (!event.data || event.data.type !== "STOPLOAN_SUBMISSION") return;
+
+    if (
+      !event.data ||
+      event.data.type !== "STOPLOAN_SUBMISSION"
+    ) return;
 
     pendingSubmission = false;
     submitBtn.disabled = false;
@@ -746,6 +843,7 @@
     }
   });
 
+  // Start with one blank app row.
   addAppRow();
 
 })();
