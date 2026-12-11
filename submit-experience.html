@@ -19,9 +19,7 @@
       --red: #a52b35;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -129,7 +127,6 @@
       margin: 10px 0 14px;
     }
 
-    /* Desktop matrix */
     .table-wrap {
       display: block;
       width: 100%;
@@ -151,8 +148,7 @@
       font-size: 13px;
     }
 
-    th,
-    td {
+    th, td {
       border-right: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       padding: 10px;
@@ -169,8 +165,7 @@
       height: 95px;
     }
 
-    th.identity,
-    td.identity {
+    th.identity, td.identity {
       min-width: 210px;
       text-align: left;
     }
@@ -337,29 +332,21 @@
       text-decoration: none;
     }
 
-    /* Mobile: convert every app row into a vertical card */
     @media (max-width: 700px) {
       main {
         margin-top: 25px;
         padding: 0 12px;
       }
 
-      h1 {
-        font-size: 26px;
-      }
-
-      h2 {
-        font-size: 19px;
-      }
+      h1 { font-size: 26px; }
+      h2 { font-size: 19px; }
 
       .section {
         padding: 15px;
         margin: 16px 0;
       }
 
-      header {
-        padding: 14px;
-      }
+      header { padding: 14px; }
 
       .header-inner {
         align-items: flex-start;
@@ -367,21 +354,10 @@
         gap: 12px;
       }
 
-      nav {
-        gap: 10px 14px;
-      }
+      nav { gap: 10px 14px; }
+      nav a { font-size: 12px; }
 
-      nav a {
-        font-size: 12px;
-      }
-
-      .section-heading {
-        align-items: flex-start;
-      }
-
-      .table-instructions {
-        margin-bottom: 12px;
-      }
+      .section-heading { align-items: flex-start; }
 
       .table-wrap {
         overflow: visible;
@@ -396,9 +372,7 @@
         border: 0;
       }
 
-      #appMatrix thead {
-        display: none;
-      }
+      #appMatrix thead { display: none; }
 
       #appMatrix tbody {
         display: block;
@@ -430,9 +404,7 @@
         background: transparent;
       }
 
-      #appMatrix tbody td:last-child {
-        border-bottom: 0;
-      }
+      #appMatrix tbody td:last-child { border-bottom: 0; }
 
       #appMatrix tbody td::before {
         content: attr(data-label);
@@ -483,21 +455,11 @@
         font-size: 13px;
       }
 
-      .add-app-bottom {
-        margin: 15px 0 18px;
-      }
+      .add-app-bottom { margin: 15px 0 18px; }
+      .add-app-bottom button { width: 100%; }
 
-      .add-app-bottom button {
-        width: 100%;
-      }
-
-      .help-text {
-        line-height: 1.5;
-      }
-
-      .consent {
-        font-size: 14px;
-      }
+      .help-text { line-height: 1.5; }
+      .consent { font-size: 14px; }
 
       .submit-area {
         align-items: stretch;
@@ -509,17 +471,10 @@
         padding: 13px;
       }
 
-      .submit-area .help-text {
-        margin: 0;
-      }
+      .submit-area .help-text { margin: 0; }
+      textarea { font-size: 14px; }
 
-      textarea {
-        font-size: 14px;
-      }
-
-      footer p {
-        line-height: 1.8;
-      }
+      footer p { line-height: 1.8; }
 
       footer a {
         display: inline-block;
@@ -533,9 +488,7 @@
         gap: 7px;
       }
 
-      .indicator-select {
-        width: 100px;
-      }
+      .indicator-select { width: 100px; }
     }
   </style>
 </head>
@@ -687,6 +640,8 @@
   const ENDPOINT =
     "https://script.google.com/macros/s/AKfycbysjpC8BJI34pYIoT6fI9YTxSue3eCt0Ub7kPmEgNZ_4tF6SF1FAz2lLK6xO_b8Wsog/exec";
 
+  const RESPONSE_TIMEOUT_MS = 30000;
+
   const CATEGORIES = [
     "Multiple calls to borrower",
     "Threatening calls",
@@ -722,9 +677,12 @@
   const body = document.getElementById("matrixBody");
   const message = document.getElementById("message");
   const submitBtn = document.getElementById("submitBtn");
+  const submissionFrame = document.getElementById("submissionFrame");
 
   let appCount = 0;
   let pendingSubmission = false;
+  let responseTimer = null;
+  let activeSubmitForm = null;
 
   const startedAt = document.createElement("input");
   startedAt.type = "hidden";
@@ -739,7 +697,6 @@
   appsPayload.id = "appsPayload";
   form.appendChild(appsPayload);
 
-  // Create the 27 indicator columns for desktop.
   CATEGORIES.forEach(category => {
     const th = document.createElement("th");
     th.textContent = category;
@@ -753,6 +710,26 @@
       behavior: "smooth",
       block: "center"
     });
+  }
+
+  function clearResponseTimer() {
+    if (responseTimer) {
+      clearTimeout(responseTimer);
+      responseTimer = null;
+    }
+  }
+
+  function resetSubmissionButton() {
+    pendingSubmission = false;
+    clearResponseTimer();
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Submit Experience";
+
+    if (activeSubmitForm) {
+      activeSubmitForm.remove();
+      activeSubmitForm = null;
+    }
   }
 
   function addAppRow() {
@@ -795,8 +772,6 @@
 
     CATEGORIES.forEach(category => {
       const cell = document.createElement("td");
-
-      // Display the indicator name beside the dropdown on mobile.
       cell.dataset.label = category;
 
       const select = document.createElement("select");
@@ -908,16 +883,18 @@
         throw new Error("Submission could not be processed.");
       }
 
-      appsPayload.value = JSON.stringify(apps);
+      const appsJson = JSON.stringify(apps);
+      appsPayload.value = appsJson;
 
       const submitForm = document.createElement("form");
       submitForm.method = "POST";
       submitForm.action = ENDPOINT;
       submitForm.target = "submissionFrame";
+      submitForm.acceptCharset = "UTF-8";
       submitForm.style.display = "none";
 
       const fields = {
-        apps: JSON.stringify(apps),
+        apps: appsJson,
         description: document.getElementById("description").value.trim(),
         consent: "Yes",
         website: "",
@@ -933,21 +910,36 @@
       });
 
       document.body.appendChild(submitForm);
+      activeSubmitForm = submitForm;
 
       pendingSubmission = true;
       submitBtn.disabled = true;
       submitBtn.textContent = "Submitting...";
 
       showMessage(
-        "Submitting your information. Please wait...",
+        "Sending your information securely. Please wait for confirmation.",
         "success"
       );
 
+      // Start the timeout before submitting.
+      responseTimer = setTimeout(() => {
+        if (!pendingSubmission) return;
+
+        resetSubmissionButton();
+
+        showMessage(
+          "We have not received confirmation from the submission service yet. " +
+          "Your submission may already have been saved. Please check before " +
+          "submitting again to avoid a duplicate.",
+          "error"
+        );
+      }, RESPONSE_TIMEOUT_MS);
+
       submitForm.submit();
 
-      setTimeout(() => submitForm.remove(), 1000);
-
     } catch (error) {
+      resetSubmissionButton();
+
       showMessage(
         error.message ||
         "Please check your entries and try again.",
@@ -958,21 +950,23 @@
 
   // Receive the Apps Script response.
   window.addEventListener("message", event => {
-    const allowedOrigins = [
-      "https://script.google.com",
-      "https://script.googleusercontent.com"
-    ];
 
-    if (!allowedOrigins.includes(event.origin)) return;
+    const origin = event.origin;
 
-    if (
-      !event.data ||
-      event.data.type !== "STOPLOAN_SUBMISSION"
-    ) return;
+    const isAllowedOrigin =
+      origin === "https://script.google.com" ||
+      /^https:\/\/([a-z0-9-]+\.)*script\.googleusercontent\.com$/i.test(origin);
 
-    pendingSubmission = false;
-    submitBtn.disabled = false;
-    submitBtn.textContent = "Submit Experience";
+    if (!isAllowedOrigin) return;
+
+    if (!event.data || typeof event.data !== "object") return;
+
+    if (event.data.type !== "STOPLOAN_SUBMISSION") return;
+
+    // Ignore any late response if no submission is currently pending.
+    if (!pendingSubmission) return;
+
+    resetSubmissionButton();
 
     if (event.data.success) {
       const count = Number(event.data.appCount || 0);
