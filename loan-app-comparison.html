@@ -335,39 +335,16 @@ h3{
   flex-direction:column;
   align-items:center;
   justify-content:flex-start;
-  min-height:175px;
+  min-height:190px;
   border-width:1px;
-  border-bottom-width:6px
+  border-bottom-width:6px;
+  border-bottom-color:var(--vector-color,#94a3b8);
+  transition:transform .15s ease,box-shadow .15s ease
 }
 
-.insight-card.communication{
-  background:#fff0ee;
-  border-color:#f0c8c4;
-  border-bottom-color:var(--red)
-}
-
-.insight-card.workplace{
-  background:#fff3e7;
-  border-color:#f2d4b6;
-  border-bottom-color:var(--orange)
-}
-
-.insight-card.physical{
-  background:#eaf5f3;
-  border-color:#c5dfd9;
-  border-bottom-color:var(--green)
-}
-
-.insight-card.data{
-  background:#edf4fd;
-  border-color:#cbdcf2;
-  border-bottom-color:#4385c7
-}
-
-.insight-card.legal{
-  background:#f3eef8;
-  border-color:#ded1ea;
-  border-bottom-color:var(--purple)
+.insight-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 5px 16px rgba(20,40,63,.09)
 }
 
 .insight-icon{
@@ -378,14 +355,10 @@ h3{
   place-items:center;
   font-size:25px;
   font-weight:700;
-  margin-bottom:8px
+  margin-bottom:8px;
+  color:var(--vector-color,#64748b);
+  background:#f1f5f9
 }
-
-.communication .insight-icon{color:var(--red)}
-.workplace .insight-icon{color:var(--orange)}
-.physical .insight-icon{color:var(--green)}
-.data .insight-icon{color:#367fc1}
-.legal .insight-icon{color:var(--purple)}
 
 .insight-title{
   font-size:12px;
@@ -406,12 +379,33 @@ h3{
   min-height:30px
 }
 
-.insight-count{
+.insight-score{
   font-size:16px;
   font-weight:800;
   color:var(--navy);
   margin-top:auto;
-  padding-top:8px
+  padding-top:9px
+}
+
+.insight-rating{
+  display:inline-block;
+  font-size:10px;
+  font-weight:700;
+  padding:3px 8px;
+  border-radius:20px;
+  margin-top:5px
+}
+
+.insight-app-count{
+  font-size:10px;
+  color:var(--muted);
+  margin-top:5px
+}
+
+.insight-order-note{
+  font-size:10px;
+  color:var(--muted);
+  margin-top:12px
 }
 
 /* SEARCH AND FILTERS */
@@ -849,7 +843,7 @@ dialog::backdrop{background:#10223899}
   .search-grid,.filter-builder{grid-template-columns:1fr}
 
   .insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .insight-card{min-height:165px}
+  .insight-card{min-height:180px}
   .insight-card:last-child{grid-column:1/-1}
 
   .detail-grid{grid-template-columns:1fr}
@@ -1074,50 +1068,17 @@ dialog::backdrop{background:#10223899}
         <div>
           <h2>Borrower Exposure Insights</h2>
           <div class="section-subtitle">
-            Reported borrower experiences across the application directory
+            Categories ranked by the highest calculated vector score across published applications
           </div>
         </div>
 
         <span class="indicator-count" id="indicatorCount">27 indicators</span>
       </div>
 
-      <div class="insight-grid" id="insightGrid">
+      <div class="insight-grid" id="insightGrid"></div>
 
-        <div class="insight-card communication">
-          <div class="insight-icon">☎</div>
-          <div class="insight-title">Communication Abuse</div>
-          <div class="insight-description">Calls, threats and messages</div>
-          <div class="insight-count">— apps</div>
-        </div>
-
-        <div class="insight-card workplace">
-          <div class="insight-icon">♧</div>
-          <div class="insight-title">Workplace Exposure</div>
-          <div class="insight-description">Family, friends and HR contact</div>
-          <div class="insight-count">— apps</div>
-        </div>
-
-        <div class="insight-card physical">
-          <div class="insight-icon">⌂</div>
-          <div class="insight-title">Physical Recovery</div>
-          <div class="insight-description">Home and workplace visits</div>
-          <div class="insight-count">— apps</div>
-        </div>
-
-        <div class="insight-card data">
-          <div class="insight-icon">◇</div>
-          <div class="insight-title">Data Misuse</div>
-          <div class="insight-description">Contact scraping and identity misuse</div>
-          <div class="insight-count">— apps</div>
-        </div>
-
-        <div class="insight-card legal">
-          <div class="insight-icon">⚖</div>
-          <div class="insight-title">Legal Escalation</div>
-          <div class="insight-description">Notices and coercive legal threats</div>
-          <div class="insight-count">— apps</div>
-        </div>
-
+      <div class="insight-order-note">
+        Category order and colour are based on published vector assessments. Each score shows the highest recorded score for that category across the directory, not an average.
       </div>
     </div>
 
@@ -1340,11 +1301,11 @@ const RISK_COLORS = {
 };
 
 /*
-  Category presentation uses the same colour palette
-  as the approved homepage reference image.
+  Category colours are assigned from the actual vector
+  rating returned by the backend.
 
-  These colours identify categories only.
-  They do NOT assign severity to an entire category.
+  Cards are sorted by the highest actual vector score
+  recorded for each category across all applications.
 */
 
 const EXPOSURE_CATEGORIES = [
@@ -1352,35 +1313,30 @@ const EXPOSURE_CATEGORIES = [
     id:"V1",
     title:"Communication Abuse",
     description:"Calls, threats and messages",
-    className:"communication",
     icon:"☎"
   },
   {
     id:"V2",
     title:"Workplace Exposure",
     description:"Family, friends and HR contact",
-    className:"workplace",
     icon:"♧"
   },
   {
     id:"V3",
     title:"Physical Recovery",
     description:"Home and workplace visits",
-    className:"physical",
     icon:"⌂"
   },
   {
     id:"V4",
     title:"Data Misuse",
     description:"Contact scraping and identity misuse",
-    className:"data",
     icon:"◇"
   },
   {
     id:"V5",
     title:"Legal Escalation",
     description:"Notices and coercive legal threats",
-    className:"legal",
     icon:"⚖"
   }
 ];
@@ -1455,6 +1411,24 @@ function getIndicator(item, category) {
     : "Unknown";
 }
 
+/*
+  The backend returns each vector in this structure:
+
+  {
+    id,
+    name,
+    score,
+    rating,
+    coverage,
+    assessedIndicators,
+    totalIndicators,
+    yesCount,
+    noCount,
+    unknownCount,
+    reportedIndicators
+  }
+*/
+
 function getVector(item, vectorId) {
   return (item?.riskAssessment?.vectors || [])
     .find(v => v.id === vectorId) || null;
@@ -1475,20 +1449,68 @@ function getVectorIndicatorNames(vector) {
     .filter(Boolean);
 }
 
-function getExposureCount(vectorId) {
-  const vector = vectors.find(v => v.id === vectorId);
+/*
+  Get the highest actual vector score across the published
+  applications for one category.
 
-  if (!vector) return 0;
+  The score is not calculated again in this page.
+  It uses the score already calculated by the backend.
+*/
 
-  const indicatorNames = getVectorIndicatorNames(vector);
+function getVectorStats(vectorId) {
+  let highestScore = null;
+  let highestRating = "Not Assessed";
+  let appsWithYes = 0;
 
-  if (!indicatorNames.length) return 0;
+  applications.forEach(item => {
+    const vector = getVector(item, vectorId);
 
-  return applications.filter(item =>
-    indicatorNames.some(name =>
-      getIndicator(item, name) === "Yes"
-    )
-  ).length;
+    if (!vector) return;
+
+    const score = Number(vector.score);
+
+    if (Number.isFinite(score)) {
+      if (highestScore === null || score > highestScore) {
+        highestScore = score;
+        highestRating = RISK_LEVELS.includes(vector.rating)
+          ? vector.rating
+          : "Not Assessed";
+      }
+    }
+
+    const reportedCount = Number(vector.yesCount);
+
+    if (Number.isFinite(reportedCount) && reportedCount > 0) {
+      appsWithYes++;
+    } else if (
+      !Number.isFinite(reportedCount) &&
+      Array.isArray(vector.reportedIndicators) &&
+      vector.reportedIndicators.length > 0
+    ) {
+      appsWithYes++;
+    } else if (
+      !Number.isFinite(reportedCount) &&
+      vector.reportedIndicators === undefined
+    ) {
+      const modelVector = vectors.find(v => v.id === vectorId);
+      const indicatorNames = getVectorIndicatorNames(modelVector);
+
+      if (
+        indicatorNames.length &&
+        indicatorNames.some(name =>
+          getIndicator(item, name) === "Yes"
+        )
+      ) {
+        appsWithYes++;
+      }
+    }
+  });
+
+  return {
+    score:highestScore,
+    rating:highestRating,
+    appsWithYes
+  };
 }
 
 function getReportedExposureLabels(item) {
@@ -1604,6 +1626,8 @@ function showLoadError(message) {
   $("lowCount").textContent = "—";
   $("veryLowCount").textContent = "—";
   $("donutTotal").textContent = "—";
+
+  $("insightGrid").replaceChildren();
 
   document.querySelectorAll(".insight-count")
     .forEach(element => {
@@ -1798,10 +1822,13 @@ function updateOverview() {
 /* =====================================================
    BORROWER EXPOSURE INSIGHTS
 
-   Counts distinct applications with at least one Yes
-   indicator in the corresponding category.
+   Categories are sorted by the highest actual vector
+   score across all published applications.
 
-   Unknown and No are not counted.
+   The number of apps is the number of applications
+   with at least one Yes indicator in that vector.
+
+   No category score is invented or recalculated here.
 ===================================================== */
 
 function updateExposureInsights() {
@@ -1811,18 +1838,47 @@ function updateExposureInsights() {
   const container = $("insightGrid");
   container.replaceChildren();
 
-  EXPOSURE_CATEGORIES.forEach(category => {
-    const vector = vectors.find(v => v.id === category.id);
+  const sortedCategories = EXPOSURE_CATEGORIES
+    .map((category, originalIndex) => ({
+      ...category,
+      originalIndex,
+      stats:getVectorStats(category.id)
+    }))
+    .sort((a,b) => {
+      const scoreA = a.stats.score;
+      const scoreB = b.stats.score;
 
-    const count = getExposureCount(category.id);
+      if (scoreA === null && scoreB !== null) return 1;
+      if (scoreA !== null && scoreB === null) return -1;
+
+      if (
+        scoreA !== null &&
+        scoreB !== null &&
+        scoreA !== scoreB
+      ) {
+        return scoreB - scoreA;
+      }
+
+      // Keep the original V1–V5 order when scores tie.
+      return a.originalIndex - b.originalIndex;
+    });
+
+  sortedCategories.forEach(category => {
+    const rating = category.stats.rating;
+    const score = category.stats.score;
+    const color = RISK_COLORS[rating] || RISK_COLORS["Not Assessed"];
 
     const card = document.createElement("div");
-    card.className =
-      `insight-card ${category.className}`;
+    card.className = "insight-card";
+    card.style.setProperty("--vector-color", color);
+    card.style.borderColor = `${color}55`;
+    card.style.borderBottomColor = color;
 
     const icon = document.createElement("div");
     icon.className = "insight-icon";
     icon.textContent = category.icon;
+    icon.style.color = color;
+    icon.style.background = `${color}18`;
 
     const title = document.createElement("div");
     title.className = "insight-title";
@@ -1832,13 +1888,30 @@ function updateExposureInsights() {
     description.className = "insight-description";
     description.textContent = category.description;
 
-    const number = document.createElement("div");
-    number.className = "insight-count";
-    number.textContent = vector
-      ? `${count} apps`
-      : "Not available";
+    const scoreElement = document.createElement("div");
+    scoreElement.className = "insight-score";
+    scoreElement.textContent =
+      score === null ? "— / 10" : `${score} / 10`;
 
-    card.append(icon, title, description, number);
+    const ratingElement = document.createElement("span");
+    ratingElement.className = "insight-rating";
+    ratingElement.textContent = rating;
+    ratingElement.style.color = color;
+    ratingElement.style.background = `${color}20`;
+
+    const appCount = document.createElement("div");
+    appCount.className = "insight-app-count";
+    appCount.textContent =
+      `${category.stats.appsWithYes} apps with Yes reports`;
+
+    card.append(
+      icon,
+      title,
+      description,
+      scoreElement,
+      ratingElement,
+      appCount
+    );
 
     container.appendChild(card);
   });
