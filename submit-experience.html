@@ -2,307 +2,223 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Share Your Experience | Stop Loan Harassment</title>
-  <meta name="description" content="Share your experience with loan app harassment in India. Submissions are reviewed before any information is published.">
-  <link rel="canonical" href="https://stoploanharassment.com/submit-experience.html">
+<title>Share Your Experience | Stop Loan Harassment</title>
+<meta name="description" content="Submit your experience with loan apps and recovery practices in India.">
+<link rel="canonical" href="https://stoploanharassment.com/submit-experience.html">
 
-  <style>
-    :root {
-      --navy: #142b45;
-      --teal: #087f83;
-      --light: #f4f8fa;
-      --border: #dce5ea;
-      --text: #253647;
-      --muted: #64748b;
-      --white: #ffffff;
-    }
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    * {
-      box-sizing: border-box;
-    }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f8fa;
+  color: #253647;
+  line-height: 1.5;
+}
 
-    body {
-      margin: 0;
-      font-family: Arial, Helvetica, sans-serif;
-      background: var(--light);
-      color: var(--text);
-      line-height: 1.6;
-    }
+header {
+  background: #142b45;
+  padding: 18px 6%;
+}
 
-    header {
-      background: var(--navy);
-      color: white;
-      padding: 18px 6%;
-    }
+.header-inner {
+  max-width: 1000px;
+  margin: auto;
+}
 
-    .header-inner {
-      max-width: 1100px;
-      margin: auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      flex-wrap: wrap;
-    }
+.brand {
+  color: white;
+  text-decoration: none;
+  font-size: 21px;
+  font-weight: bold;
+}
 
-    .brand {
-      font-size: 21px;
-      font-weight: bold;
-      color: white;
-      text-decoration: none;
-    }
+.container {
+  max-width: 750px;
+  margin: 35px auto;
+  padding: 0 16px;
+}
 
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-    }
+h1 {
+  text-align: center;
+  color: #142b45;
+  font-size: 29px;
+  margin-bottom: 25px;
+}
 
-    nav a {
-      color: white;
-      text-decoration: none;
-      font-size: 14px;
-    }
+.form-card {
+  background: white;
+  padding: 26px;
+  border: 1px solid #dce5ea;
+  border-radius: 10px;
+}
 
-    nav a:hover {
-      text-decoration: underline;
-    }
+.notice {
+  background: #e8f4f4;
+  border-left: 4px solid #087f83;
+  padding: 13px 15px;
+  border-radius: 5px;
+  margin-bottom: 22px;
+  font-size: 14px;
+}
 
-    .container {
-      max-width: 850px;
-      margin: 38px auto;
-      padding: 0 18px;
-    }
+.field {
+  margin-bottom: 20px;
+}
 
-    .intro {
-      text-align: center;
-      margin-bottom: 28px;
-    }
+label,
+.field-label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
 
-    h1 {
-      color: var(--navy);
-      font-size: 32px;
-      margin-bottom: 10px;
-    }
+.optional {
+  color: #64748b;
+  font-weight: normal;
+}
 
-    .intro p {
-      color: var(--muted);
-      max-width: 680px;
-      margin: auto;
-    }
+input[type="text"],
+textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5df;
+  border-radius: 6px;
+  font-size: 15px;
+  font-family: Arial, sans-serif;
+}
 
-    .notice {
-      background: #e8f4f4;
-      border-left: 4px solid var(--teal);
-      padding: 15px 18px;
-      border-radius: 6px;
-      margin-bottom: 22px;
-      font-size: 14px;
-    }
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
 
-    .form-card {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 28px;
-      box-shadow: 0 4px 18px rgba(20, 43, 69, 0.05);
-    }
+.help {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 5px;
+}
 
-    .section-title {
-      color: var(--navy);
-      font-size: 19px;
-      margin: 28px 0 15px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
 
-    .section-title:first-child {
-      margin-top: 0;
-    }
+.category-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #dce5ea;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: normal;
+  cursor: pointer;
+}
 
-    .field {
-      margin-bottom: 19px;
-    }
+.category-item input {
+  margin-top: 3px;
+  accent-color: #087f83;
+}
 
-    label,
-    .field-label {
-      display: block;
-      font-weight: bold;
-      margin-bottom: 7px;
-      font-size: 14px;
-    }
+.consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: #f4f8fa;
+  padding: 13px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: normal;
+}
 
-    .optional {
-      font-weight: normal;
-      color: var(--muted);
-    }
+.consent input {
+  margin-top: 4px;
+  flex-shrink: 0;
+}
 
-    input[type="text"],
-    input[type="date"],
-    select,
-    textarea {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #cbd5df;
-      border-radius: 6px;
-      font-size: 15px;
-      font-family: inherit;
-      color: var(--text);
-      background: white;
-    }
+button {
+  width: 100%;
+  background: #087f83;
+  color: white;
+  border: none;
+  padding: 14px;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 20px;
+}
 
-    input:focus,
-    select:focus,
-    textarea:focus {
-      outline: 2px solid rgba(8, 127, 131, 0.2);
-      border-color: var(--teal);
-    }
+button:hover {
+  background: #06696d;
+}
 
-    textarea {
-      min-height: 130px;
-      resize: vertical;
-    }
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 
-    .help {
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 5px;
-    }
+#formMessage {
+  display: none;
+  padding: 13px;
+  margin-top: 16px;
+  border-radius: 6px;
+  font-size: 14px;
+}
 
-    .category-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
+#formMessage.success {
+  display: block;
+  background: #e7f5ec;
+  color: #176536;
+}
 
-    .category-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 9px;
-      padding: 11px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: normal;
-      cursor: pointer;
-      background: #fff;
-    }
+#formMessage.error {
+  display: block;
+  background: #fff0f0;
+  color: #a12a2a;
+}
 
-    .category-item input {
-      margin-top: 3px;
-      accent-color: var(--teal);
-      flex-shrink: 0;
-    }
+.honeypot {
+  position: absolute;
+  left: -9999px;
+}
 
-    .consent {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-weight: normal;
-      font-size: 13px;
-      background: #f4f8fa;
-      padding: 14px;
-      border-radius: 7px;
-    }
+footer {
+  background: #142b45;
+  color: #dce5ed;
+  text-align: center;
+  padding: 22px;
+  margin-top: 40px;
+  font-size: 13px;
+}
 
-    .consent input {
-      margin-top: 4px;
-      accent-color: var(--teal);
-      flex-shrink: 0;
-    }
+footer a {
+  color: white;
+}
 
-    .privacy-note {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 12px;
-    }
+@media (max-width: 600px) {
+  .form-card {
+    padding: 18px;
+  }
 
-    button {
-      width: 100%;
-      background: var(--teal);
-      color: white;
-      border: none;
-      padding: 15px;
-      border-radius: 7px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 20px;
-    }
+  .category-grid {
+    grid-template-columns: 1fr;
+  }
 
-    button:hover {
-      background: #06696d;
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    #formMessage {
-      display: none;
-      padding: 14px;
-      margin-top: 18px;
-      border-radius: 7px;
-      font-size: 14px;
-    }
-
-    #formMessage.success {
-      display: block;
-      background: #e7f5ec;
-      color: #176536;
-      border: 1px solid #b7dfc5;
-    }
-
-    #formMessage.error {
-      display: block;
-      background: #fff0f0;
-      color: #a12a2a;
-      border: 1px solid #f1c4c4;
-    }
-
-    .honeypot {
-      position: absolute;
-      left: -9999px;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-    }
-
-    footer {
-      background: var(--navy);
-      color: #dce5ed;
-      text-align: center;
-      padding: 25px 15px;
-      margin-top: 45px;
-      font-size: 13px;
-    }
-
-    footer a {
-      color: white;
-    }
-
-    @media (max-width: 600px) {
-      h1 {
-        font-size: 26px;
-      }
-
-      .form-card {
-        padding: 19px;
-      }
-
-      .category-grid {
-        grid-template-columns: 1fr;
-      }
-
-      nav {
-        gap: 12px;
-      }
-    }
-  </style>
+  h1 {
+    font-size: 25px;
+  }
+}
+</style>
 </head>
 
 <body>
@@ -310,33 +226,17 @@
 <header>
   <div class="header-inner">
     <a class="brand" href="index.html">Stop Loan Harassment</a>
-
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="index.html#loan-awareness">Loan Awareness</a>
-      <a href="report-harassment.html">Your Rights</a>
-      <a href="stories.html">Community Stories</a>
-      <a href="index.html#contact">Contact</a>
-    </nav>
   </div>
 </header>
 
 <main class="container">
 
-  <section class="intro">
-    <h1>Share Your Experience</h1>
-    <p>
-      Have you experienced harassment or inappropriate recovery practices
-      from a loan app or lending company? Sharing your experience may help
-      others recognise warning signs and make informed decisions.
-    </p>
-  </section>
+  <h1>Share Your Experience</h1>
 
   <div class="notice">
     <strong>Your privacy matters.</strong>
+    Every submission is reviewed before any information is considered for publication.
     Your submission will not automatically appear on this website.
-    Every submission is reviewed before any information is considered
-    for publication.
   </div>
 
   <div class="form-card">
@@ -352,11 +252,9 @@
       <input type="hidden" name="form_started_at" id="form_started_at">
 
       <div class="honeypot" aria-hidden="true">
-        <label for="website_url">Leave this field empty</label>
+        <label for="website_url">Leave empty</label>
         <input type="text" name="website_url" id="website_url" tabindex="-1" autocomplete="off">
       </div>
-
-      <h2 class="section-title">1. Loan App Information</h2>
 
       <div class="field">
         <label for="app_name">Loan App Name *</label>
@@ -365,33 +263,27 @@
           id="app_name"
           name="app_name"
           maxlength="120"
-          placeholder="Enter the loan app name"
+          placeholder="Enter loan app name"
           required
         >
       </div>
 
       <div class="field">
         <label for="lender_name">
-          Lending Company Name
-          <span class="optional">(Optional)</span>
+          Lending Company Name <span class="optional">(Optional)</span>
         </label>
         <input
           type="text"
           id="lender_name"
           name="lender_name"
           maxlength="150"
-          placeholder="Enter the company name, if known"
+          placeholder="Enter company name, if known"
         >
-        <div class="help">
-          You may leave this blank if you do not know the lending company.
-        </div>
       </div>
-
-      <h2 class="section-title">2. Type of Experience</h2>
 
       <div class="field">
         <div class="field-label">What did you experience? *</div>
-        <div class="help" style="margin-bottom:12px">
+        <div class="help" style="margin-bottom:10px">
           Select all applicable categories.
         </div>
 
@@ -423,43 +315,15 @@
         </div>
       </div>
 
-      <h2 class="section-title">3. Incident Details</h2>
-
-      <div class="field">
-        <label for="incident_date">
-          Approximate Incident Date
-          <span class="optional">(Optional)</span>
-        </label>
-        <input
-          type="date"
-          id="incident_date"
-          name="incident_date"
-        >
-      </div>
-
-      <div class="field">
-        <label for="ongoing">
-          Is the issue still ongoing?
-          <span class="optional">(Optional)</span>
-        </label>
-        <select id="ongoing" name="ongoing">
-          <option value="">Prefer not to say</option>
-          <option value="Yes">Yes</option>
-          <option value="No">No</option>
-          <option value="Not sure">Not sure</option>
-        </select>
-      </div>
-
       <div class="field">
         <label for="description">
-          Describe Your Experience
-          <span class="optional">(Optional)</span>
+          Additional Details <span class="optional">(Optional)</span>
         </label>
         <textarea
           id="description"
           name="description"
           maxlength="3000"
-          placeholder="You may briefly explain what happened. This is optional."
+          placeholder="Share any additional details, if you wish."
         ></textarea>
         <div class="help">
           Do not include phone numbers, addresses, Aadhaar numbers,
@@ -467,29 +331,22 @@
         </div>
       </div>
 
-      <h2 class="section-title">4. Publication Consent</h2>
-
-      <label class="consent">
-        <input
-          type="checkbox"
-          id="consent"
-          name="consent"
-          value="Yes"
-          required
-        >
-        <span>
-          I understand that my submission will first be reviewed.
-          I consent to the relevant experience being considered for
-          anonymised publication on StopLoanHarassment.com.
-          I understand that submission does not guarantee publication.
-        </span>
-      </label>
-
-      <p class="privacy-note">
-        Please do not submit identity documents, screenshots containing
-        personal information, phone numbers or financial account details.
-        This form does not request such documents.
-      </p>
+      <div class="field">
+        <label class="consent">
+          <input
+            type="checkbox"
+            id="consent"
+            name="consent"
+            value="Yes"
+            required
+          >
+          <span>
+            I consent to my experience being considered for anonymised
+            publication after review. I understand that submission does
+            not guarantee publication.
+          </span>
+        </label>
+      </div>
 
       <button type="submit" id="submitButton">
         Submit Experience
@@ -500,11 +357,6 @@
     </form>
 
   </div>
-
-  <p style="text-align:center;margin-top:22px;font-size:13px;color:#64748b">
-    Sharing your experience is voluntary. This platform is an independent
-    awareness initiative and is not a government complaint portal.
-  </p>
 
 </main>
 
@@ -526,118 +378,116 @@
 </footer>
 
 <script>
-  const form = document.getElementById("experienceForm");
-  const button = document.getElementById("submitButton");
-  const message = document.getElementById("formMessage");
-  const frame = document.getElementById("submissionFrame");
-  const startedAt = document.getElementById("form_started_at");
+const form = document.getElementById("experienceForm");
+const button = document.getElementById("submitButton");
+const message = document.getElementById("formMessage");
+const frame = document.getElementById("submissionFrame");
+const startedAt = document.getElementById("form_started_at");
 
-  function setStartTime() {
-    startedAt.value = Date.now();
+function setStartTime() {
+  startedAt.value = Date.now();
+}
+
+setStartTime();
+
+let waitingForResponse = false;
+let responseTimeout;
+
+function showMessage(type, text) {
+  message.className = type;
+  message.textContent = text;
+}
+
+form.addEventListener("submit", function(event) {
+
+  const selected = Array.from(
+    document.querySelectorAll("#categoryGrid input:checked")
+  ).map(item => item.value);
+
+  if (selected.length === 0) {
+    event.preventDefault();
+    showMessage("error", "Please select at least one experience category.");
+    return;
   }
 
-  setStartTime();
-
-  let waitingForResponse = false;
-  let responseTimeout;
-
-  function showMessage(type, text) {
-    message.className = type;
-    message.textContent = text;
+  if (waitingForResponse) {
+    event.preventDefault();
+    return;
   }
 
-  form.addEventListener("submit", function(event) {
+  document.getElementById("categories").value =
+    JSON.stringify(selected);
 
-    const selected = Array.from(
-      document.querySelectorAll("#categoryGrid input:checked")
-    ).map(function(item) {
-      return item.value;
-    });
+  waitingForResponse = true;
+  button.disabled = true;
+  button.textContent = "Submitting...";
 
-    if (selected.length === 0) {
-      event.preventDefault();
-      showMessage("error", "Please select at least one experience category.");
-      return;
-    }
+  message.className = "";
+  message.style.display = "none";
 
+  responseTimeout = setTimeout(function() {
     if (waitingForResponse) {
-      event.preventDefault();
-      return;
-    }
-
-    document.getElementById("categories").value =
-      JSON.stringify(selected);
-
-    waitingForResponse = true;
-    button.disabled = true;
-    button.textContent = "Submitting...";
-
-    message.className = "";
-    message.style.display = "none";
-
-    responseTimeout = setTimeout(function() {
-      if (waitingForResponse) {
-        waitingForResponse = false;
-        button.disabled = false;
-        button.textContent = "Submit Experience";
-
-        showMessage(
-          "error",
-          "We could not confirm the submission. Please check your connection and try again. If you retry, check whether your earlier submission reached us."
-        );
-      }
-    }, 25000);
-
-  });
-
-  window.addEventListener("message", function(event) {
-
-    if (event.source !== frame.contentWindow) {
-      return;
-    }
-
-    const allowedOrigins = [
-      "https://script.google.com",
-      "https://script.googleusercontent.com"
-    ];
-
-    if (!allowedOrigins.includes(event.origin)) {
-      return;
-    }
-
-    const result = event.data;
-
-    if (!result || typeof result.success !== "boolean") {
-      return;
-    }
-
-    clearTimeout(responseTimeout);
-    waitingForResponse = false;
-
-    button.disabled = false;
-    button.textContent = "Submit Experience";
-
-    if (result.success) {
-
-      showMessage(
-        "success",
-        "Thank you. Your experience has been received and is awaiting review. Submission ID: " +
-        (result.submissionId || "Received")
-      );
-
-      form.reset();
-      setStartTime();
-
-    } else {
+      waitingForResponse = false;
+      button.disabled = false;
+      button.textContent = "Submit Experience";
 
       showMessage(
         "error",
-        result.message || "We could not accept this submission. Please review the form and try again."
+        "We could not confirm your submission. Please check your connection and check the Sheet before trying again."
       );
-
     }
+  }, 25000);
 
-  });
+});
+
+window.addEventListener("message", function(event) {
+
+  if (event.source !== frame.contentWindow) {
+    return;
+  }
+
+  const allowedOrigins = [
+    "https://script.google.com",
+    "https://script.googleusercontent.com"
+  ];
+
+  if (!allowedOrigins.includes(event.origin)) {
+    return;
+  }
+
+  const result = event.data;
+
+  if (!result || typeof result.success !== "boolean") {
+    return;
+  }
+
+  clearTimeout(responseTimeout);
+  waitingForResponse = false;
+
+  button.disabled = false;
+  button.textContent = "Submit Experience";
+
+  if (result.success) {
+
+    showMessage(
+      "success",
+      "Thank you! Your submission has been received and is awaiting review. Submission ID: " +
+      (result.submissionId || "Received")
+    );
+
+    form.reset();
+    setStartTime();
+
+  } else {
+
+    showMessage(
+      "error",
+      result.message || "Submission could not be completed. Please try again."
+    );
+
+  }
+
+});
 </script>
 
 </body>
