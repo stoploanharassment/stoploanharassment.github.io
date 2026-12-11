@@ -129,7 +129,7 @@
       margin: 10px 0 14px;
     }
 
-    /* Horizontal table scrolling */
+    /* Desktop matrix */
     .table-wrap {
       display: block;
       width: 100%;
@@ -175,7 +175,6 @@
       text-align: left;
     }
 
-    /* Sticky first column on desktop */
     th.identity {
       position: sticky;
       left: 0;
@@ -277,6 +276,7 @@
 
     .consent input {
       margin-top: 5px;
+      flex-shrink: 0;
     }
 
     .submit-area {
@@ -331,7 +331,7 @@
       text-decoration: none;
     }
 
-    /* Mobile layout and horizontal scrolling fix */
+    /* Mobile: convert every app row into a vertical card */
     @media (max-width: 700px) {
       main {
         margin-top: 25px;
@@ -342,53 +342,189 @@
         font-size: 26px;
       }
 
+      h2 {
+        font-size: 19px;
+      }
+
       .section {
         padding: 15px;
+        margin: 16px 0;
       }
 
       header {
         padding: 14px;
       }
 
+      .header-inner {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+      }
+
       nav {
-        gap: 10px;
+        gap: 10px 14px;
       }
 
       nav a {
         font-size: 12px;
       }
 
-      /* Allow the table to move freely on mobile */
+      .section-heading {
+        align-items: flex-start;
+      }
+
+      .section-heading button {
+        width: 100%;
+      }
+
+      .table-instructions {
+        margin-bottom: 12px;
+      }
+
       .table-wrap {
+        overflow: visible;
+        border: 0;
+        background: transparent;
+      }
+
+      #appMatrix {
         display: block;
         width: 100%;
-        max-width: 100%;
-        overflow-x: scroll !important;
-        overflow-y: hidden;
-        -webkit-overflow-scrolling: touch;
-        touch-action: pan-x pan-y;
-        overscroll-behavior-x: contain;
-        scrollbar-width: auto;
+        min-width: 0;
+        border: 0;
       }
 
-      .table-wrap table {
-        width: max-content;
-        min-width: 100%;
+      #appMatrix thead {
+        display: none;
       }
 
-      /* Do not freeze the first column on mobile */
-      th.identity,
-      td.identity {
-        position: static !important;
-        left: auto !important;
-      }
-
-      .table-instructions::after {
-        content: " Swipe left or right on the table to view all columns.";
+      #appMatrix tbody {
         display: block;
+        width: 100%;
+      }
+
+      #appMatrix tbody tr {
+        display: block;
+        width: 100%;
+        margin-bottom: 18px;
+        padding: 14px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        box-shadow: 0 2px 7px rgba(20, 40, 70, 0.045);
+      }
+
+      #appMatrix tbody td {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 112px;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-width: 0;
+        padding: 10px 0;
+        border: 0;
+        border-bottom: 1px solid #edf0f4;
+        text-align: left;
+        background: transparent;
+      }
+
+      #appMatrix tbody td:last-child {
+        border-bottom: 0;
+      }
+
+      #appMatrix tbody td::before {
+        content: attr(data-label);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+      }
+
+      #appMatrix tbody td.identity {
+        display: block;
+        position: static;
+        min-width: 0;
+        padding: 0 0 13px;
+        margin-bottom: 5px;
+        border-bottom: 2px solid var(--border);
+        background: transparent;
+      }
+
+      #appMatrix tbody td.identity::before {
+        content: "Loan App Name";
+        display: block;
+        margin-bottom: 7px;
+        color: var(--navy);
+        font-size: 14px;
         font-weight: 700;
-        color: var(--blue);
+      }
+
+      .app-input {
+        width: 100%;
+        min-width: 0;
+        font-size: 14px;
+        padding: 11px;
+      }
+
+      .remove-row {
+        display: block;
         margin-top: 7px;
+        padding: 7px 0 0;
+      }
+
+      .indicator-select {
+        width: 112px;
+        max-width: 100%;
+        min-width: 0;
+        padding: 9px 5px;
+        font-size: 13px;
+      }
+
+      .help-text {
+        line-height: 1.5;
+      }
+
+      .consent {
+        font-size: 14px;
+      }
+
+      .submit-area {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .submit-area button {
+        width: 100%;
+        padding: 13px;
+      }
+
+      .submit-area .help-text {
+        margin: 0;
+      }
+
+      textarea {
+        font-size: 14px;
+      }
+
+      footer p {
+        line-height: 1.8;
+      }
+
+      footer a {
+        display: inline-block;
+        margin: 3px 6px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      #appMatrix tbody td {
+        grid-template-columns: minmax(0, 1fr) 100px;
+        gap: 7px;
+      }
+
+      .indicator-select {
+        width: 100px;
       }
     }
   </style>
@@ -446,7 +582,7 @@
 
       <p class="table-instructions">
         Type the loan app name manually in the first column.
-        Scroll horizontally to view all 22 indicators.
+        On mobile, each app and its indicators will appear as a vertical card.
       </p>
 
       <div class="table-wrap">
@@ -569,7 +705,6 @@
   const body = document.getElementById("matrixBody");
   const message = document.getElementById("message");
   const submitBtn = document.getElementById("submitBtn");
-  const iframe = document.getElementById("submissionFrame");
 
   let appCount = 0;
   let pendingSubmission = false;
@@ -587,7 +722,7 @@
   appsPayload.id = "appsPayload";
   form.appendChild(appsPayload);
 
-  // Create the 22 indicator columns.
+  // Create the 22 indicator columns for desktop.
   CATEGORIES.forEach(category => {
     const th = document.createElement("th");
     th.textContent = category;
@@ -634,6 +769,7 @@
 
     removeButton.addEventListener("click", () => {
       row.remove();
+      appCount = body.querySelectorAll("tr").length;
       renumberRows();
     });
 
@@ -642,6 +778,9 @@
 
     CATEGORIES.forEach(category => {
       const cell = document.createElement("td");
+
+      // Mobile cards use this label beside each dropdown.
+      cell.dataset.label = category;
 
       const select = document.createElement("select");
       select.className = "indicator-select";
