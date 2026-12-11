@@ -218,6 +218,37 @@ h1 {
   margin: 0 0 9px;
 }
 
+/* API STATUS */
+
+.api-status {
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  display: none;
+}
+
+.api-status.loading {
+  display: block;
+  color: #34536b;
+  background: #eef5f8;
+  border: 1px solid #d5e5ed;
+}
+
+.api-status.error {
+  display: block;
+  color: #9b2c2c;
+  background: #fff1f1;
+  border: 1px solid #f0cccc;
+}
+
+.api-status.success {
+  display: block;
+  color: #176b50;
+  background: #effaf5;
+  border: 1px solid #ccebdc;
+}
+
 /* TABLE */
 
 .table-shell {
@@ -565,8 +596,12 @@ footer a {
   </div>
 
   <p class="table-count" id="resultCount">
-    Showing 21 apps
+    Loading directory...
   </p>
+
+  <div id="apiStatus" class="api-status loading" role="status">
+    Loading the latest loan app directory...
+  </div>
 
   <section class="table-shell">
 
@@ -650,7 +685,15 @@ footer a {
 <script>
 
 /* =====================================================
-   1. HARASSMENT INDICATORS
+   1. GOOGLE SHEETS PUBLIC API
+===================================================== */
+
+const API_URL =
+  "https://script.google.com/macros/s/AKfycbysjpC8BJI34pYIoT6fI9YTxSue3eCt0Ub7kPmEgNZ_4tF6SF1FAz2lLK6xO_b8Wsog/exec";
+
+
+/* =====================================================
+   2. HARASSMENT INDICATORS
 ===================================================== */
 
 const categories = [
@@ -682,155 +725,16 @@ const categories = [
 
 
 /* =====================================================
-   2. LOAN APP DIRECTORY
+   3. DIRECTORY DATA
 
-   To add an app, add another object here.
-
-   Indicators automatically default to Unknown.
-
-   Example of updating a reviewed indicator:
-
-   indicators: {
-     "Threatening calls": "Yes",
-     "Abusive calls": "No"
-   }
-
-   Allowed values: Yes, No, Unknown.
+   This is populated by the Google Sheets API.
 ===================================================== */
 
-const applications = [
-
-  {
-    app: "NaukriLoans",
-    bank: "Laxmi Infin Pvt. Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "Tejasloan",
-    bank: "Focus Industrial Resources Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "SalaryBaba",
-    bank: "Transactree Technologies Pvt. Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "SalarySetu",
-    bank: "Ampire Finance Pvt. Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "Bigrockloan",
-    bank: "Panafic Industrials Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "DuniyaFinance",
-    bank: "Focus Industrial Resources Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "CredNidhi",
-    bank: "Pawansut Holdings Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "Dhanvarsa",
-    bank: "Naman Finlease Pvt. Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "Rupeeraftaar",
-    bank: "Naman Finlease Pvt. Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "FastSalary",
-    bank: "Pawansut Holdings Pvt. Ltd.; Ramchandra Leasing & Finance Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "SalaryBolt",
-    bank: "Shivji Finance and Investments Pvt. Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "SnapPaisa",
-    bank: "Ampire Finance Pvt. Ltd.; Decimus Financial Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "FundBhai",
-    bank: "Focus Industrial Resources Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "Quickoneloan",
-    bank: "Ampire Finance Pvt. Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "Fundb4salary",
-    bank: "Ampire Finance Pvt. Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "Funobaba",
-    bank: "U.Y. Fincorp Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "FundsBull",
-    bank: "Ampire Finance Pvt. Ltd.; Naman Finlease Pvt. Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "FundbyKhera",
-    bank: "Kanta Credits & Holdings Pvt. Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "Shublakmi",
-    bank: "ShubLakshmi Finance Private Limited",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "f1speedloan",
-    bank: "Ampire Finance Pvt. Ltd.",
-    lsp: "Fintech Cloud"
-  },
-
-  {
-    app: "Fatakpaisa",
-    bank: "Naman Financial Private Limited*",
-    lsp: "Fintech Cloud"
-  }
-
-];
+let applications = [];
 
 
 /* =====================================================
-   3. ELEMENT REFERENCES
+   4. ELEMENT REFERENCES
 ===================================================== */
 
 const tableHead = document.getElementById("tableHead");
@@ -838,6 +742,7 @@ const tableBody = document.getElementById("tableBody");
 const searchInput = document.getElementById("searchInput");
 const noResults = document.getElementById("noResults");
 const resultCount = document.getElementById("resultCount");
+const apiStatus = document.getElementById("apiStatus");
 
 const tableScroll = document.getElementById("tableScroll");
 const scrollLeftButton = document.getElementById("scrollLeft");
@@ -845,20 +750,19 @@ const scrollRightButton = document.getElementById("scrollRight");
 
 
 /* =====================================================
-   4. SEARCH NORMALISATION
+   5. API STATUS MESSAGE
+===================================================== */
 
-   Makes searches ignore:
-   - Uppercase/lowercase differences
-   - Spaces
-   - Full stops
-   - Hyphens
-   - Other punctuation
+function setApiStatus(message, type) {
 
-   Examples:
-   "Naman Finlease Pvt. Ltd."
-   "namanfinleasepvtltd"
-   "NAMAN FINLEASE"
-   All match the same lender entry.
+  apiStatus.textContent = message;
+  apiStatus.className = "api-status " + type;
+
+}
+
+
+/* =====================================================
+   6. SEARCH NORMALISATION
 ===================================================== */
 
 function normalizeSearch(value) {
@@ -873,7 +777,191 @@ function normalizeSearch(value) {
 
 
 /* =====================================================
-   5. CREATE TABLE HEADINGS
+   7. MAP API RECORDS TO TABLE RECORDS
+===================================================== */
+
+function normalizeApplications(records) {
+
+  if (!Array.isArray(records)) {
+    throw new Error("The API returned an invalid applications list.");
+  }
+
+  return records.map(record => {
+
+    const indicators = {};
+
+    categories.forEach(category => {
+
+      const value = record.indicators
+        ? record.indicators[category]
+        : "Unknown";
+
+      indicators[category] =
+        ["Yes", "No", "Unknown"].includes(value)
+          ? value
+          : "Unknown";
+
+    });
+
+    return {
+
+      app: String(record.loanAppName || "").trim(),
+
+      bank: String(record.bankNbfc || "").trim(),
+
+      lsp: String(record.lsp || "").trim(),
+
+      indicators: indicators,
+
+      lastUpdated: record.lastUpdated || ""
+
+    };
+
+  }).filter(item => item.app);
+
+}
+
+
+/* =====================================================
+   8. LOAD DIRECTORY FROM GOOGLE SHEETS
+
+   Uses JSONP because the website is hosted on
+   GitHub Pages and the API is hosted on Google Apps Script.
+===================================================== */
+
+function loadDirectory() {
+
+  setApiStatus(
+    "Loading the latest loan app directory...",
+    "loading"
+  );
+
+  resultCount.textContent = "Loading directory...";
+
+  const callbackName = "receiveDirectoryData";
+
+  let finished = false;
+
+  const script = document.createElement("script");
+
+  let timeoutId;
+
+  function cleanup() {
+
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+    }
+
+    if (script.parentNode) {
+      script.parentNode.removeChild(script);
+    }
+
+  }
+
+  function fail(message) {
+
+    if (finished) return;
+
+    finished = true;
+
+    cleanup();
+
+    setApiStatus(message, "error");
+
+    resultCount.textContent = "Directory could not be loaded.";
+
+    applications = [];
+
+    tableBody.replaceChildren();
+
+    noResults.style.display = "block";
+    noResults.textContent =
+      "The directory is temporarily unavailable. Please try again later.";
+
+    updateScrollButtons();
+
+  }
+
+  window[callbackName] = function(response) {
+
+    if (finished) return;
+
+    finished = true;
+
+    cleanup();
+
+    try {
+
+      if (!response || response.success !== true) {
+        throw new Error(
+          response && response.error
+            ? response.error
+            : "The API returned an unsuccessful response."
+        );
+      }
+
+      applications = normalizeApplications(response.applications);
+
+      createHeader();
+
+      performSearch();
+
+      setApiStatus(
+        "Directory successfully loaded. " +
+        applications.length +
+        " loan apps currently listed.",
+        "success"
+      );
+
+      if (applications.length === 0) {
+
+        noResults.style.display = "block";
+
+        noResults.textContent =
+          "No loan apps have been added to the public directory yet.";
+
+      }
+
+    } catch (error) {
+
+      fail("Unable to process directory data: " + error.message);
+
+    }
+
+    delete window[callbackName];
+
+  };
+
+  script.onerror = function() {
+
+    delete window[callbackName];
+
+    fail("Unable to connect to the directory. Please refresh the page.");
+
+  };
+
+  script.src =
+    API_URL +
+    "?callback=" +
+    encodeURIComponent(callbackName) +
+    "&_=" +
+    Date.now();
+
+  document.body.appendChild(script);
+
+  timeoutId = setTimeout(() => {
+
+    delete window[callbackName];
+
+    fail("The directory request timed out. Please refresh the page.");
+
+  }, 20000);
+
+}
+
+
+/* =====================================================
+   9. CREATE TABLE HEADINGS
 ===================================================== */
 
 function createHeader() {
@@ -915,7 +1003,7 @@ function createHeader() {
 
 
 /* =====================================================
-   6. CREATE TABLE CELL
+   10. CREATE TABLE CELL
 ===================================================== */
 
 function createCell(value, className = "") {
@@ -934,12 +1022,7 @@ function createCell(value, className = "") {
 
 
 /* =====================================================
-   7. RENDER FILTERED TABLE
-
-   Searches all three identity fields:
-   App name, Bank / NBFC, and LSP.
-
-   Every indicator defaults to Unknown.
+   11. RENDER FILTERED TABLE
 ===================================================== */
 
 function renderFilteredTable(filtered) {
@@ -964,7 +1047,7 @@ function renderFilteredTable(filtered) {
 
     categories.forEach(category => {
 
-      const status = item.indicators?.[category] || "Unknown";
+      const status = item.indicators[category] || "Unknown";
 
       const validStatus = ["Yes", "No", "Unknown"].includes(status)
         ? status
@@ -987,6 +1070,9 @@ function renderFilteredTable(filtered) {
 
   noResults.style.display = filtered.length ? "none" : "block";
 
+  noResults.textContent =
+    "No matching loan apps found. Try another search.";
+
   resultCount.textContent =
     `Showing ${filtered.length} of ${applications.length} apps`;
 
@@ -996,16 +1082,20 @@ function renderFilteredTable(filtered) {
 
 
 /* =====================================================
-   8. SEARCH FUNCTION
+   12. SEARCH FUNCTION
 
-   Searches app, bank and LSP together.
+   Searches app, bank and LSP.
 
-   Supports partial and punctuation-independent matches.
+   Supports partial words and multiple search terms.
+   Example: "Naman Pvt" will match a lender containing
+   both words, even if other words appear between them.
 ===================================================== */
 
 function performSearch() {
 
   const searchTerm = normalizeSearch(searchInput.value);
+
+  const searchWords = searchTerm.match(/[a-z0-9]+/g) || [];
 
   const filtered = applications.filter(item => {
 
@@ -1013,7 +1103,9 @@ function performSearch() {
       `${item.app} ${item.bank} ${item.lsp}`
     );
 
-    return searchableText.includes(searchTerm);
+    return searchWords.every(word =>
+      searchableText.includes(word)
+    );
 
   });
 
@@ -1023,14 +1115,14 @@ function performSearch() {
 
 
 /* =====================================================
-   9. SEARCH EVENT
+   13. SEARCH EVENT
 ===================================================== */
 
 searchInput.addEventListener("input", performSearch);
 
 
 /* =====================================================
-   10. HORIZONTAL SCROLL NAVIGATION
+   14. HORIZONTAL SCROLL NAVIGATION
 ===================================================== */
 
 function updateScrollButtons() {
@@ -1092,12 +1184,12 @@ window.addEventListener(
 
 
 /* =====================================================
-   11. INITIALISE PAGE
+   15. INITIALISE PAGE
 ===================================================== */
 
 createHeader();
 
-performSearch();
+loadDirectory();
 
 </script>
 
