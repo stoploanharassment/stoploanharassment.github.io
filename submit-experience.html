@@ -711,7 +711,6 @@
   startedAt.value = Date.now().toString();
   form.appendChild(startedAt);
 
-  // Build all 27 indicator headings.
   CATEGORIES.forEach(category => {
     const th = document.createElement("th");
     th.textContent = category;
@@ -924,10 +923,6 @@
     return apps;
   }
 
-  /**
-   * JSONP status check.
-   * This avoids cross-origin fetch restrictions.
-   */
   function checkSubmissionStatus(submissionId) {
     return new Promise((resolve, reject) => {
       const callbackName =
@@ -942,7 +937,6 @@
         completed = true;
 
         clearTimeout(requestTimeout);
-
         script.remove();
 
         try {
@@ -980,10 +974,6 @@
     });
   }
 
-  /**
-   * Polls until the submission is saved, fails,
-   * or the maximum waiting time is reached.
-   */
   async function pollSubmissionStatus(submissionId) {
     if (
       !pendingSubmission ||
@@ -1016,14 +1006,10 @@
       }
 
       if (result && result.found === true && result.success === true) {
-        const count = Number(result.appCount || 0);
-
         finishSubmission();
 
         showMessage(
-          "Thank you. Your submission has been received for manual review" +
-          (count ? " (" + count + " loan app(s))." : ".") +
-          " It will not be published automatically.",
+          "Thank you. Your submission has been received for manual review. It will not be published automatically.",
           "success"
         );
 
@@ -1055,7 +1041,6 @@
       }
 
     } catch (error) {
-      // A temporary polling error does not mean the submission failed.
       console.warn("Submission status check:", error.message);
     }
 
@@ -1129,18 +1114,12 @@
       submitBtn.disabled = true;
       submitBtn.textContent = "Submitting...";
 
-      showMessage(
-        "Your information is being submitted. We are checking for confirmation.",
-        "success"
-      );
-
-      // Start checking for the saved submission.
+      // Begin checking for confirmation without displaying a progress message.
       pollTimer = setTimeout(
         () => pollSubmissionStatus(submissionId),
         1500
       );
 
-      // Send the actual submission to Apps Script.
       submitForm.submit();
 
     } catch (error) {
@@ -1151,7 +1130,6 @@
     }
   });
 
-  // Start with one blank loan app row.
   addAppRow();
 
 })();
