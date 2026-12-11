@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Loan App Harassment Comparison – India</title>
-
 <meta name="description" content="An independent borrower awareness directory comparing reported loan app harassment indicators in India.">
 
 <style>
@@ -218,6 +217,14 @@ h1 {
   margin: 0 0 9px;
 }
 
+.mobile-scroll-hint {
+  display: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--blue);
+  margin: 0 0 9px;
+}
+
 /* API STATUS */
 
 .api-status {
@@ -259,12 +266,18 @@ h1 {
   box-shadow: 0 3px 14px rgba(20,40,63,.04);
 }
 
+/* Horizontal scrolling container */
 .table-scroll {
+  display: block;
   width: 100%;
+  max-width: 100%;
   max-height: 70vh;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  scrollbar-width: auto;
   scrollbar-color: #9aabba #edf1f5;
 }
 
@@ -308,7 +321,7 @@ td.identity-cell {
   text-align: left;
 }
 
-/* STICKY FIRST THREE COLUMNS */
+/* STICKY FIRST THREE COLUMNS - DESKTOP */
 
 th.sticky-1,
 td.sticky-1 {
@@ -490,8 +503,52 @@ footer a {
     display: none;
   }
 
+  .mobile-scroll-hint {
+    display: block;
+  }
+
+  /* Enable touch-based horizontal scrolling */
   .table-scroll {
+    display: block;
+    width: 100%;
+    max-width: 100%;
     max-height: 68vh;
+    overflow-x: scroll !important;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    overscroll-behavior-x: contain;
+    scrollbar-width: auto;
+  }
+
+  .table-scroll table {
+    width: max-content;
+    min-width: 2500px;
+  }
+
+  /* Disable all three sticky columns on mobile */
+  th.sticky-1,
+  td.sticky-1,
+  th.sticky-2,
+  td.sticky-2,
+  th.sticky-3,
+  td.sticky-3 {
+    position: static !important;
+    left: auto !important;
+  }
+
+  /* Keep the header readable on mobile */
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  th.sticky-1,
+  th.sticky-2,
+  th.sticky-3 {
+    position: static !important;
+    z-index: 1;
   }
 }
 </style>
@@ -595,6 +652,10 @@ footer a {
 
   </div>
 
+  <p class="mobile-scroll-hint">
+    Swipe left or right across the table to view all indicators.
+  </p>
+
   <p class="table-count" id="resultCount">
     Loading directory...
   </p>
@@ -613,11 +674,8 @@ footer a {
     >
 
       <table id="comparisonTable">
-
         <thead id="tableHead"></thead>
-
         <tbody id="tableBody"></tbody>
-
       </table>
 
       <div class="no-results" id="noResults">
@@ -640,7 +698,6 @@ footer a {
     to record either Yes or No.
 
     A report is not, by itself, a verified finding.
-
     Bank / NBFC details should be checked against the relevant
     loan's Key Fact Statement (KFS) and loan documents.
 
@@ -697,7 +754,6 @@ const API_URL =
 ===================================================== */
 
 const categories = [
-
   "Multiple calls to borrower",
   "Threatening calls",
   "Abusive calls",
@@ -720,14 +776,11 @@ const categories = [
   "Workplace visit",
   "Fake legal notice / court summons",
   "Fake police / arrest threats"
-
 ];
 
 
 /* =====================================================
    3. DIRECTORY DATA
-
-   This is populated by the Google Sheets API.
 ===================================================== */
 
 let applications = [];
@@ -743,7 +796,6 @@ const searchInput = document.getElementById("searchInput");
 const noResults = document.getElementById("noResults");
 const resultCount = document.getElementById("resultCount");
 const apiStatus = document.getElementById("apiStatus");
-
 const tableScroll = document.getElementById("tableScroll");
 const scrollLeftButton = document.getElementById("scrollLeft");
 const scrollRightButton = document.getElementById("scrollRight");
@@ -754,10 +806,8 @@ const scrollRightButton = document.getElementById("scrollRight");
 ===================================================== */
 
 function setApiStatus(message, type) {
-
   apiStatus.textContent = message;
   apiStatus.className = "api-status " + type;
-
 }
 
 
@@ -766,13 +816,11 @@ function setApiStatus(message, type) {
 ===================================================== */
 
 function normalizeSearch(value) {
-
   return String(value || "")
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]/g, "");
-
 }
 
 
@@ -804,17 +852,11 @@ function normalizeApplications(records) {
     });
 
     return {
-
       app: String(record.loanAppName || "").trim(),
-
       bank: String(record.bankNbfc || "").trim(),
-
       lsp: String(record.lsp || "").trim(),
-
       indicators: indicators,
-
       lastUpdated: record.lastUpdated || ""
-
     };
 
   }).filter(item => item.app);
@@ -824,7 +866,6 @@ function normalizeApplications(records) {
 
 /* =====================================================
    8. LOAD DIRECTORY FROM GOOGLE SHEETS
-
    Uses JSONP because the website is hosted on
    GitHub Pages and the API is hosted on Google Apps Script.
 ===================================================== */
@@ -875,6 +916,7 @@ function loadDirectory() {
     tableBody.replaceChildren();
 
     noResults.style.display = "block";
+
     noResults.textContent =
       "The directory is temporarily unavailable. Please try again later.";
 
@@ -893,11 +935,13 @@ function loadDirectory() {
     try {
 
       if (!response || response.success !== true) {
+
         throw new Error(
           response && response.error
             ? response.error
             : "The API returned an unsuccessful response."
         );
+
       }
 
       applications = normalizeApplications(response.applications);
@@ -1085,10 +1129,7 @@ function renderFilteredTable(filtered) {
    12. SEARCH FUNCTION
 
    Searches app, bank and LSP.
-
    Supports partial words and multiple search terms.
-   Example: "Naman Pvt" will match a lender containing
-   both words, even if other words appear between them.
 ===================================================== */
 
 function performSearch() {
@@ -1142,14 +1183,11 @@ function updateScrollButtons() {
 scrollLeftButton.addEventListener("click", () => {
 
   tableScroll.scrollBy({
-
     left: -Math.max(
       450,
       tableScroll.clientWidth * 0.7
     ),
-
     behavior: "smooth"
-
   });
 
 });
@@ -1158,14 +1196,11 @@ scrollLeftButton.addEventListener("click", () => {
 scrollRightButton.addEventListener("click", () => {
 
   tableScroll.scrollBy({
-
     left: Math.max(
       450,
       tableScroll.clientWidth * 0.7
     ),
-
     behavior: "smooth"
-
   });
 
 });
@@ -1173,7 +1208,8 @@ scrollRightButton.addEventListener("click", () => {
 
 tableScroll.addEventListener(
   "scroll",
-  updateScrollButtons
+  updateScrollButtons,
+  { passive: true }
 );
 
 
