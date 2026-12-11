@@ -1,598 +1,1019 @@
 
-const SPREADSHEET_ID = "1W2w54Wu9tZS59sVpRJHvHFNGfIfziIeWYymWBx8zHXs";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-const DIRECTORY_SHEET = "PublicDirectory";
-const SUBMISSIONS_SHEET = "Submissions";
-const ADMIN_EMAIL = "support@stoploanharassment.com";
+  <title>Submit a Loan App Experience | Stop Loan Harassment</title>
 
-const INDICATORS = [
-  "Multiple calls to borrower",
-  "Threatening calls",
-  "Abusive calls",
-  "Calls to references",
-  "Calls to non-reference contacts",
-  "Calls to family members",
-  "Calls to friends",
-  "Calls to office colleagues / HR",
-  "Calls to random people / UPI-linked numbers",
-  "EMV",
-  "EMV with Personal Details",
-  "WhatsApp harassment",
-  "WhatsApp group creation",
-  "Abusive / threatening messages",
-  "Contact list scraping / misuse",
-  "Image morphing",
-  "OTP bombing",
-  "Home visit – Metro",
-  "Home visit – Non-metro",
-  "Workplace visit",
-  "Fake legal notice / court summons",
-  "Fake police / arrest threats",
-  "Demand Notice",
-  "Legal Notice from Advocate",
-  "Arbitration Notice",
-  "Conciliation Notice",
-  "Court Summons / Notice"
-];
+  <meta name="description" content="Share your experience with a loan app. Submissions are manually reviewed before publication.">
 
-const PUBLIC_HEADERS = [
-  "Loan App Name",
-  "Bank / NBFC",
-  "LSP",
-  ...INDICATORS,
-  "Last Updated"
-];
+  <link rel="canonical" href="https://stoploanharassment.com/submit-experience.html">
 
-// Existing 12 columns are preserved.
-// The 27 indicator columns are appended after Duplicate Check.
-const SUBMISSION_HEADERS = [
-  "Submission ID",
-  "Submitted At",
-  "Loan App Name",
-  "Lending Company",
-  "Reported Categories",
-  "Incident Date",
-  "Ongoing",
-  "Description",
-  "Publication Consent",
-  "Review Status",
-  "Admin Notes",
-  "Duplicate Check",
-  ...INDICATORS
-];
+  <style>
+    :root {
+      --navy: #172b4d;
+      --blue: #2457a7;
+      --border: #dce3ec;
+      --text: #263445;
+      --muted: #687789;
+      --green: #176b45;
+      --red: #a52b35;
+      --background: #f7f9fc;
+    }
 
+    * {
+      box-sizing: border-box;
+    }
 
-/**
- * GET:
- * Returns approved PublicDirectory records only.
- */
-function doGet(e) {
-  try {
-    const data = getPublicDirectory_();
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: var(--background);
+      line-height: 1.55;
+    }
 
-    const response = {
-      success: true,
-      count: data.length,
-      indicators: INDICATORS,
-      applications: data
-    };
+    header {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 5%;
+    }
 
-    const callback = e && e.parameter
-      ? String(e.parameter.callback || "")
-      : "";
+    .header-inner {
+      max-width: 1400px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
 
-    if (callback) {
-      if (!/^[a-zA-Z_$][0-9a-zA-Z_$\.]*$/.test(callback)) {
-        return ContentService.createTextOutput(
-          JSON.stringify({
-            success: false,
-            error: "Invalid callback."
-          })
-        ).setMimeType(ContentService.MimeType.JSON);
+    .brand {
+      color: var(--navy);
+      font-size: 21px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    nav a {
+      color: #34445a;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    nav a:hover {
+      color: var(--blue);
+    }
+
+    main {
+      max-width: 1400px;
+      margin: 36px auto;
+      padding: 0 20px;
+    }
+
+    h1 {
+      color: var(--navy);
+      font-size: 32px;
+      line-height: 1.2;
+      margin: 0 0 12px;
+    }
+
+    h2 {
+      color: var(--navy);
+      font-size: 21px;
+      margin: 0 0 12px;
+    }
+
+    .intro {
+      max-width: 850px;
+      margin-bottom: 25px;
+    }
+
+    .notice {
+      background: #edf4ff;
+      border-left: 4px solid var(--blue);
+      border-radius: 7px;
+      padding: 15px 18px;
+      margin: 20px 0;
+    }
+
+    .section {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin: 22px 0;
+      box-shadow: 0 2px 8px rgba(20, 40, 70, 0.035);
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-heading p,
+    .help-text {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .table-instructions {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 10px 0 14px;
+    }
+
+    .table-wrap {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: white;
+    }
+
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: max-content;
+      min-width: 100%;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 10px;
+      text-align: center;
+      vertical-align: middle;
+      min-width: 125px;
+    }
+
+    th {
+      background: #edf2f8;
+      color: var(--navy);
+      font-weight: 700;
+      min-width: 135px;
+      height: 95px;
+    }
+
+    th.identity,
+    td.identity {
+      min-width: 210px;
+      text-align: left;
+    }
+
+    th.identity {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: #e5edf8;
+    }
+
+    td.identity {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: white;
+    }
+
+    .app-input {
+      width: 100%;
+      min-width: 180px;
+      padding: 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .app-input:focus,
+    .indicator-select:focus,
+    textarea:focus {
+      outline: 2px solid #9bb9e8;
+      border-color: var(--blue);
+    }
+
+    .indicator-select {
+      width: 105px;
+      padding: 8px 5px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: white;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .remove-row {
+      border: 0;
+      background: transparent;
+      color: var(--red);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 5px 0;
+      text-decoration: underline;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 7px;
+      padding: 11px 17px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .primary-btn {
+      color: white;
+      background: var(--blue);
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background: #194786;
+    }
+
+    .secondary-btn {
+      color: var(--navy);
+      background: #eaf0f8;
+      border: 1px solid #d5deea;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 15px 0 6px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 115px;
+      resize: vertical;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font: inherit;
+    }
+
+    .consent {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin: 18px 0;
+    }
+
+    .consent input {
+      margin-top: 5px;
+    }
+
+    .submit-area {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    #message {
+      display: none;
+      padding: 13px 15px;
+      margin: 15px 0;
+      border-radius: 7px;
+      font-size: 14px;
+    }
+
+    #message.success {
+      display: block;
+      color: var(--green);
+      background: #eaf7f0;
+      border: 1px solid #b9e2cb;
+    }
+
+    #message.error {
+      display: block;
+      color: var(--red);
+      background: #fff0f0;
+      border: 1px solid #efcaca;
+    }
+
+    .honeypot {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
+    footer {
+      margin-top: 45px;
+      padding: 25px 20px;
+      background: var(--navy);
+      color: white;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    footer a {
+      color: white;
+      margin: 0 8px;
+      text-decoration: none;
+    }
+
+    /* Mobile layout: each app becomes a readable card. */
+    @media (max-width: 700px) {
+      main {
+        margin-top: 25px;
+        padding: 0 12px;
       }
 
-      return ContentService.createTextOutput(
-        callback + "(" + JSON.stringify(response) + ");"
-      ).setMimeType(ContentService.MimeType.JAVASCRIPT);
+      h1 {
+        font-size: 26px;
+      }
+
+      .section {
+        padding: 15px;
+      }
+
+      header {
+        padding: 14px;
+      }
+
+      nav {
+        gap: 10px;
+      }
+
+      nav a {
+        font-size: 12px;
+      }
+
+      .section-heading {
+        align-items: flex-start;
+      }
+
+      .section-heading button {
+        width: 100%;
+      }
+
+      .table-wrap {
+        overflow: visible;
+        border: 0;
+        background: transparent;
+      }
+
+      table,
+      tbody {
+        display: block;
+        width: 100%;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody tr {
+        display: block;
+        width: 100%;
+        margin-bottom: 18px;
+        padding: 12px;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        box-shadow: 0 2px 7px rgba(20, 40, 70, 0.04);
+      }
+
+      tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+        padding: 9px 2px;
+        border: 0;
+        border-bottom: 1px solid #edf0f4;
+        text-align: right;
+      }
+
+      tbody td:last-child {
+        border-bottom: 0;
+      }
+
+      tbody td::before {
+        content: attr(data-label);
+        flex: 1;
+        min-width: 0;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--navy);
+      }
+
+      tbody td.identity {
+        display: block;
+        position: static !important;
+        padding-bottom: 12px;
+        margin-bottom: 5px;
+        background: transparent;
+        border-bottom: 2px solid var(--border);
+      }
+
+      tbody td.identity::before {
+        display: block;
+        margin-bottom: 7px;
+      }
+
+      .app-input {
+        min-width: 0;
+      }
+
+      .indicator-select {
+        width: 112px;
+        flex-shrink: 0;
+      }
+
+      .table-instructions::after {
+        content: " Each app appears as a separate card on mobile.";
+        display: block;
+        font-weight: 700;
+        color: var(--blue);
+        margin-top: 7px;
+      }
+
+      .submit-area {
+        align-items: stretch;
+      }
+
+      .submit-area button {
+        width: 100%;
+      }
     }
+  </style>
+</head>
 
-    return ContentService.createTextOutput(
-      JSON.stringify(response)
-    ).setMimeType(ContentService.MimeType.JSON);
+<body>
 
-  } catch (error) {
-    return ContentService.createTextOutput(
-      JSON.stringify({
-        success: false,
-        error: String(error.message || error)
-      })
-    ).setMimeType(ContentService.MimeType.JSON);
+<header>
+  <div class="header-inner">
+    <a class="brand" href="index.html">Stop Loan Harassment</a>
+
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="already-stuck.html">Already stuck?</a>
+      <a href="loan-awareness.html">Loan Awareness</a>
+      <a href="your-rights.html">Your Rights</a>
+      <a href="report-harassment.html">Report Harassment</a>
+      <a href="stories.html">Community Stories</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <div class="intro">
+    <h1>Share Your Loan App Experience</h1>
+
+    <p>
+      Help borrowers make informed decisions by sharing what you have
+      experienced with loan apps and their recovery practices.
+    </p>
+
+    <div class="notice">
+      <strong>Your submission will not be published automatically.</strong>
+      Every submission is reviewed manually. Only information approved
+      after review may be included in the public loan app directory.
+      Please do not share account numbers, passwords, OTPs, or other
+      sensitive personal information.
+    </div>
+  </div>
+
+  <form id="experienceForm">
+
+    <div class="section">
+
+      <div class="section-heading">
+        <div>
+          <h2>Loan App Details</h2>
+          <p>Enter each loan app in a separate row.</p>
+        </div>
+
+        <button
+          type="button"
+          class="secondary-btn"
+          id="addAppBtn"
+        >
+          + Add Another Loan App
+        </button>
+      </div>
+
+      <p class="table-instructions">
+        Type the loan app name manually in the first column.
+        Select Yes, No or Unknown for each indicator.
+      </p>
+
+      <div class="table-wrap">
+        <table id="appMatrix">
+          <thead>
+            <tr id="matrixHeader">
+              <th class="identity">Loan App Name</th>
+            </tr>
+          </thead>
+
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+
+      <p class="help-text">
+        Yes = You experienced this.
+        No = You did not experience this.
+        Unknown = You are unsure or do not have enough information.
+        Please select at least one Yes for each app you submit.
+      </p>
+
+    </div>
+
+    <div class="section">
+      <h2>Additional Details</h2>
+
+      <label class="field-label" for="description">
+        Share any additional information (optional)
+      </label>
+
+      <textarea
+        id="description"
+        name="description"
+        maxlength="5000"
+        placeholder="You may share relevant details about your experience. Please do not include sensitive personal information."
+      ></textarea>
+    </div>
+
+    <div class="section">
+      <h2>Consent and Review</h2>
+
+      <label class="consent">
+        <input
+          type="checkbox"
+          id="consent"
+          name="consent"
+          value="Yes"
+          required
+        >
+
+        <span>
+          I confirm that the information submitted is accurate to the
+          best of my knowledge. I consent to Stop Loan Harassment
+          reviewing this information and, if approved, publishing the
+          relevant loan app information in its public directory.
+          I understand that my submission will not be published
+          automatically.
+        </span>
+      </label>
+
+      <p class="help-text">
+        Your submission is intended for review. Do not enter personal
+        contact details or confidential loan documents in the description.
+      </p>
+
+      <div class="honeypot" aria-hidden="true">
+        <label for="website">Leave this field empty</label>
+        <input
+          type="text"
+          id="website"
+          name="website"
+          tabindex="-1"
+          autocomplete="off"
+        >
+      </div>
+
+      <div id="message" role="status" aria-live="polite"></div>
+
+      <div class="submit-area">
+        <button
+          type="submit"
+          class="primary-btn"
+          id="submitBtn"
+        >
+          Submit Experience
+        </button>
+
+        <span class="help-text">
+          Your submission will be reviewed manually.
+        </span>
+      </div>
+
+    </div>
+
+  </form>
+
+  <iframe
+    name="submissionFrame"
+    id="submissionFrame"
+    title="Submission response"
+    style="display:none;"
+  ></iframe>
+
+</main>
+
+<footer>
+  <p>Your debt does not take away your dignity.</p>
+
+  <p>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <a href="privacy-policy.html">Privacy Policy</a>
+  </p>
+
+  <p>
+    Stop Loan Harassment is an independent borrower awareness initiative.
+  </p>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const ENDPOINT =
+    "https://script.google.com/macros/s/AKfycbysjpC8BJI34pYIoT6fI9YTxSue3eCt0Ub7kPmEgNZ_4tF6SF1FAz2lLK6xO_b8Wsog/exec";
+
+  const RESPONSE_TIMEOUT_MS = 30000;
+
+  const CATEGORIES = [
+    "Multiple calls to borrower",
+    "Threatening calls",
+    "Abusive calls",
+    "Calls to references",
+    "Calls to non-reference contacts",
+    "Calls to family members",
+    "Calls to friends",
+    "Calls to office colleagues / HR",
+    "Calls to random people / UPI-linked numbers",
+    "EMV",
+    "EMV with Personal Details",
+    "WhatsApp harassment",
+    "WhatsApp group creation",
+    "Abusive / threatening messages",
+    "Contact list scraping / misuse",
+    "Image morphing",
+    "OTP bombing",
+    "Home visit – Metro",
+    "Home visit – Non-metro",
+    "Workplace visit",
+    "Fake legal notice / court summons",
+    "Fake police / arrest threats",
+    "Demand Notice",
+    "Legal Notice from Advocate",
+    "Arbitration Notice",
+    "Conciliation Notice",
+    "Court Summons / Notice"
+  ];
+
+  const form = document.getElementById("experienceForm");
+  const header = document.getElementById("matrixHeader");
+  const body = document.getElementById("matrixBody");
+  const message = document.getElementById("message");
+  const submitBtn = document.getElementById("submitBtn");
+
+  let appCount = 0;
+  let pendingSubmission = false;
+  let responseTimer = null;
+  let activeSubmitForm = null;
+
+  const startedAt = document.createElement("input");
+  startedAt.type = "hidden";
+  startedAt.name = "form_started_at";
+  startedAt.value = Date.now().toString();
+  form.appendChild(startedAt);
+
+  // Build the 27 indicator headings.
+  CATEGORIES.forEach(category => {
+    const th = document.createElement("th");
+    th.textContent = category;
+    header.appendChild(th);
+  });
+
+  function showMessage(text, type) {
+    message.textContent = text;
+    message.className = type;
+
+    message.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
   }
-}
 
-
-/**
- * POST:
- * Receives borrower experiences and saves them as Pending.
- * One row is created for each loan app.
- * All 27 indicator responses are stored individually.
- */
-function doPost(e) {
-  try {
-    if (!e || !e.parameter) {
-      throw new Error("No submission data received.");
+  function clearResponseTimer() {
+    if (responseTimer !== null) {
+      clearTimeout(responseTimer);
+      responseTimer = null;
     }
+  }
 
-    const params = e.parameter;
+  function resetSubmissionButton() {
+    clearResponseTimer();
 
-    // Honeypot validation.
-    if (String(params.website || "").trim() !== "") {
-      throw new Error("Submission could not be processed.");
+    pendingSubmission = false;
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Submit Experience";
+
+    if (activeSubmitForm) {
+      activeSubmitForm.remove();
+      activeSubmitForm = null;
     }
+  }
 
-    // Minimum completion time: 3 seconds.
-    const startedAt = Number(params.form_started_at || 0);
-    const elapsed = Date.now() - startedAt;
-
-    if (
-      !startedAt ||
-      elapsed < 3000 ||
-      elapsed > 86400000
-    ) {
-      throw new Error("Please refresh the form and try again.");
-    }
-
-    if (String(params.consent || "") !== "Yes") {
-      throw new Error("Publication consent is required.");
-    }
-
-    let apps;
-
-    try {
-      apps = JSON.parse(params.apps || "[]");
-    } catch (parseError) {
-      throw new Error("The submitted app information is invalid.");
-    }
-
-    if (!Array.isArray(apps) || apps.length === 0) {
-      throw new Error("Please submit at least one loan app.");
-    }
-
-    if (apps.length > 30) {
-      throw new Error(
-        "A maximum of 30 loan apps can be submitted at a time."
+  function addAppRow() {
+    if (appCount >= 30) {
+      showMessage(
+        "You can submit a maximum of 30 loan apps at a time.",
+        "error"
       );
+      return;
     }
 
-    const description = String(params.description || "").trim();
+    appCount++;
 
-    if (description.length > 5000) {
-      throw new Error("Additional information is too long.");
+    const row = document.createElement("tr");
+
+    const identityCell = document.createElement("td");
+    identityCell.className = "identity";
+    identityCell.dataset.label = "Loan App Name";
+
+    const appName = document.createElement("input");
+    appName.type = "text";
+    appName.className = "app-input app-name";
+    appName.placeholder = "Enter loan app name";
+    appName.maxLength = 150;
+    appName.required = true;
+    appName.setAttribute("aria-label", "Loan app name");
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "remove-row";
+    removeButton.textContent = "Remove this row";
+
+    removeButton.addEventListener("click", () => {
+      row.remove();
+      appCount = body.querySelectorAll("tr").length;
+      renumberRows();
+    });
+
+    identityCell.append(appName, removeButton);
+    row.appendChild(identityCell);
+
+    CATEGORIES.forEach(category => {
+      const cell = document.createElement("td");
+      cell.dataset.label = category;
+
+      const select = document.createElement("select");
+      select.className = "indicator-select";
+      select.dataset.category = category;
+      select.setAttribute("aria-label", category);
+
+      ["Unknown", "Yes", "No"].forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        select.appendChild(option);
+      });
+
+      cell.appendChild(select);
+      row.appendChild(cell);
+    });
+
+    body.appendChild(row);
+    renumberRows();
+  }
+
+  function renumberRows() {
+    const rows = [...body.querySelectorAll("tr")];
+
+    rows.forEach((row, index) => {
+      const button = row.querySelector(".remove-row");
+
+      if (button) {
+        button.textContent = "Remove row " + (index + 1);
+      }
+    });
+  }
+
+  function collectApps() {
+    const rows = [...body.querySelectorAll("tr")];
+
+    if (!rows.length) {
+      throw new Error("Please add at least one loan app.");
     }
 
-    // Validate all apps before writing anything.
     const seenNames = new Set();
-    const validatedApps = [];
+    const apps = [];
 
-    apps.forEach((app, index) => {
-      const appName = String(app.appName || "").trim();
+    rows.forEach((row, index) => {
+      const appName = row.querySelector(".app-name").value.trim();
 
-      if (!appName || appName.length > 150) {
+      if (!appName) {
         throw new Error(
-          "Invalid loan app name in row " + (index + 1) + "."
+          "Please enter the loan app name in row " + (index + 1) + "."
         );
       }
 
-      const nameKey = appName.toLowerCase();
+      const key = appName.toLowerCase();
 
-      if (seenNames.has(nameKey)) {
-        throw new Error("Duplicate app name: " + appName);
+      if (seenNames.has(key)) {
+        throw new Error(
+          "Duplicate app name found: " + appName +
+          ". Please enter each app only once."
+        );
       }
 
-      seenNames.add(nameKey);
+      seenNames.add(key);
 
-      const indicators = app.indicators || {};
-      const indicatorResponses = {};
-      const reported = [];
+      const indicators = {};
+      let yesCount = 0;
 
-      // Store all 27 responses.
-      INDICATORS.forEach(category => {
-        const rawValue = indicators[category];
+      row.querySelectorAll(".indicator-select").forEach(select => {
+        indicators[select.dataset.category] = select.value;
 
-        const value =
-          rawValue === undefined || rawValue === null
-            ? "Unknown"
-            : String(rawValue).trim();
-
-        if (!["Yes", "No", "Unknown"].includes(value)) {
-          throw new Error(
-            "Invalid response for " + category +
-            " in " + appName + "."
-          );
-        }
-
-        indicatorResponses[category] = value;
-
-        if (value === "Yes") {
-          reported.push(category);
+        if (select.value === "Yes") {
+          yesCount++;
         }
       });
 
-      // Reject unexpected indicator names.
-      Object.keys(indicators).forEach(category => {
-        if (!INDICATORS.includes(category)) {
-          throw new Error("Unrecognized indicator: " + category);
-        }
-      });
-
-      if (reported.length === 0) {
+      if (yesCount === 0) {
         throw new Error(
           "Please select Yes for at least one indicator for " +
           appName + "."
         );
       }
 
-      validatedApps.push({
+      apps.push({
         appName: appName,
-        lenderName: String(app.lenderName || "").trim(),
-        reportedCategories: reported,
-        indicatorResponses: indicatorResponses
+        lenderName: "",
+        isNewApp: false,
+        indicators: indicators
       });
     });
 
-    const sheet = getSubmissionsSheet_();
-    const submissionId = Utilities.getUuid();
-    const submittedAt = new Date();
+    return apps;
+  }
 
-    // Lock prevents simultaneous submissions from conflicting.
-    const lock = LockService.getScriptLock();
-    lock.waitLock(30000);
+  document.getElementById("addAppBtn").addEventListener(
+    "click",
+    addAppRow
+  );
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+
+    if (pendingSubmission) return;
 
     try {
-      const rows = validatedApps.map(app => {
-        const duplicateHash = createDuplicateHash_(
-          app.appName,
-          app.reportedCategories,
-          description
-        );
+      const apps = collectApps();
 
-        const duplicateStatus = isDuplicate_(sheet, duplicateHash)
-          ? "Possible duplicate"
-          : "New";
-
-        const baseValues = [
-          safeCell_(submissionId),
-          submittedAt,
-          safeCell_(app.appName),
-          safeCell_(app.lenderName),
-          safeCell_(app.reportedCategories.join(", ")),
-          "",
-          "",
-          safeCell_(description),
-          "Yes",
-          "Pending",
-          "",
-          duplicateHash + " | " + duplicateStatus
-        ];
-
-        const indicatorValues = INDICATORS.map(category =>
-          app.indicatorResponses[category]
-        );
-
-        return baseValues.concat(indicatorValues);
-      });
-
-      const startRow = sheet.getLastRow() + 1;
-
-      sheet.getRange(
-        startRow,
-        1,
-        rows.length,
-        SUBMISSION_HEADERS.length
-      ).setValues(rows);
-
-      SpreadsheetApp.flush();
-
-    } finally {
-      lock.releaseLock();
-    }
-
-    // Notification email after saving.
-    try {
-      MailApp.sendEmail({
-        to: ADMIN_EMAIL,
-        subject: "New borrower experience submission",
-        body:
-          "A new borrower experience submission has been received.\n\n" +
-          "Submission ID: " + submissionId + "\n" +
-          "Number of loan apps: " + validatedApps.length + "\n" +
-          "Review Status: Pending\n\n" +
-          "Please review the Submissions sheet."
-      });
-    } catch (mailError) {
-      console.error("Notification email failed: " + mailError);
-    }
-
-    return submissionResponse_({
-      success: true,
-      appCount: validatedApps.length
-    });
-
-  } catch (error) {
-    console.error(error);
-
-    return submissionResponse_({
-      success: false,
-      message: String(error.message || error)
-    });
-  }
-}
-
-
-/**
- * Creates or safely upgrades the Submissions sheet.
- * Existing columns and records are preserved.
- */
-function getSubmissionsSheet_() {
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  let sheet = ss.getSheetByName(SUBMISSIONS_SHEET);
-
-  if (!sheet) {
-    sheet = ss.insertSheet(SUBMISSIONS_SHEET);
-  }
-
-  const requiredColumnCount = SUBMISSION_HEADERS.length;
-
-  if (sheet.getMaxColumns() < requiredColumnCount) {
-    sheet.insertColumnsAfter(
-      sheet.getMaxColumns(),
-      requiredColumnCount - sheet.getMaxColumns()
-    );
-  }
-
-  const existing = sheet.getRange(
-    1,
-    1,
-    1,
-    requiredColumnCount
-  ).getValues()[0];
-
-  if (existing.every(value => String(value).trim() === "")) {
-    sheet.getRange(
-      1,
-      1,
-      1,
-      requiredColumnCount
-    ).setValues([SUBMISSION_HEADERS]);
-
-    sheet.setFrozenRows(1);
-
-  } else {
-    SUBMISSION_HEADERS.forEach((header, index) => {
-      const current = String(existing[index] || "").trim();
-
-      if (current === "") {
-        sheet.getRange(1, index + 1).setValue(header);
-
-      } else if (current !== header) {
-        throw new Error(
-          "Submissions sheet header mismatch in column " +
-          (index + 1) + ". Expected: " + header +
-          ", found: " + current
-        );
+      if (!document.getElementById("consent").checked) {
+        throw new Error("Please provide consent before submitting.");
       }
-    });
-  }
 
-  return sheet;
-}
+      if (document.getElementById("website").value.trim() !== "") {
+        throw new Error("Submission could not be processed.");
+      }
 
+      const appsJson = JSON.stringify(apps);
 
-/**
- * Sends response to the top-level website window.
- * Uses window.top rather than window.parent because
- * Apps Script HTML responses may use an additional sandbox frame.
- */
-function submissionResponse_(payload) {
-  payload.type = "STOPLOAN_SUBMISSION";
+      const submitForm = document.createElement("form");
+      submitForm.method = "POST";
+      submitForm.action = ENDPOINT;
+      submitForm.target = "submissionFrame";
+      submitForm.style.display = "none";
 
-  const safePayload = JSON.stringify(payload)
-    .replace(/</g, "\\u003c")
-    .replace(/>/g, "\\u003e")
-    .replace(/&/g, "\\u0026");
+      const fields = {
+        apps: appsJson,
+        description: document.getElementById("description").value.trim(),
+        consent: "Yes",
+        website: "",
+        form_started_at: startedAt.value
+      };
 
-  const html =
-    '<!DOCTYPE html><html><head><meta charset="UTF-8"></head>' +
-    '<body><script>' +
-    'window.top.postMessage(' + safePayload + ',"*");' +
-    '</script></body></html>';
+      Object.entries(fields).forEach(([name, value]) => {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = name;
+        input.value = value;
+        submitForm.appendChild(input);
+      });
 
-  return HtmlService
-    .createHtmlOutput(html)
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-}
+      document.body.appendChild(submitForm);
+      activeSubmitForm = submitForm;
 
+      pendingSubmission = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
 
-/**
- * Creates a hash for duplicate checking.
- */
-function createDuplicateHash_(appName, categories, description) {
-  const source = [
-    String(appName).toLowerCase().trim(),
-    categories.slice().sort().join("|"),
-    String(description).toLowerCase().trim()
-  ].join("::");
+      showMessage(
+        "Sending your information securely. Please wait for confirmation.",
+        "success"
+      );
 
-  const digest = Utilities.computeDigest(
-    Utilities.DigestAlgorithm.SHA_256,
-    source,
-    Utilities.Charset.UTF_8
-  );
+      responseTimer = setTimeout(() => {
+        if (!pendingSubmission) return;
 
-  return digest.map(byte => {
-    const value = (byte + 256) % 256;
-    return value.toString(16).padStart(2, "0");
-  }).join("");
-}
+        resetSubmissionButton();
 
+        showMessage(
+          "We have not received confirmation from the submission service yet. " +
+          "Your submission may already have been saved. Please check before " +
+          "submitting again to avoid a duplicate.",
+          "error"
+        );
+      }, RESPONSE_TIMEOUT_MS);
 
-/**
- * Checks whether the duplicate hash already exists.
- */
-function isDuplicate_(sheet, hash) {
-  const lastRow = sheet.getLastRow();
+      submitForm.submit();
 
-  if (lastRow < 2) return false;
-
-  const values = sheet.getRange(
-    2,
-    12,
-    lastRow - 1,
-    1
-  ).getDisplayValues();
-
-  return values.some(row =>
-    String(row[0]).startsWith(hash + " |")
-  );
-}
-
-
-/**
- * Prevents spreadsheet formula injection.
- */
-function safeCell_(value) {
-  const text = String(
-    value === null || value === undefined ? "" : value
-  );
-
-  return /^[=+\-@]/.test(text) ? "'" + text : text;
-}
-
-
-/**
- * Reads only the approved PublicDirectory sheet.
- */
-function getPublicDirectory_() {
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const sheet = ss.getSheetByName(DIRECTORY_SHEET);
-
-  if (!sheet) {
-    throw new Error("PublicDirectory sheet was not found.");
-  }
-
-  const values = sheet.getDataRange().getValues();
-
-  if (values.length < 2) return [];
-
-  const headers = values[0].map(value => String(value).trim());
-  const headerMap = {};
-
-  headers.forEach((header, index) => {
-    headerMap[header] = index;
-  });
-
-  const requiredHeaders = PUBLIC_HEADERS.slice(
-    0,
-    3 + INDICATORS.length
-  );
-
-  requiredHeaders.forEach(header => {
-    if (headerMap[header] === undefined) {
-      throw new Error(
-        "Missing required PublicDirectory column: " + header
+    } catch (error) {
+      showMessage(
+        error.message || "Please check your entries and try again.",
+        "error"
       );
     }
   });
 
-  return values.slice(1)
-    .filter(row =>
-      String(row[headerMap["Loan App Name"]] || "").trim() !== ""
-    )
-    .map(row => {
-      const app = {
-        loanAppName: cleanPublicValue_(
-          row[headerMap["Loan App Name"]]
-        ),
-        bankNbfc: cleanPublicValue_(
-          row[headerMap["Bank / NBFC"]]
-        ),
-        lsp: cleanPublicValue_(
-          row[headerMap["LSP"]]
-        ),
-        indicators: {}
-      };
+  // Receive the response sent by the Apps Script iframe.
+  window.addEventListener("message", event => {
+    const origin = event.origin;
 
-      INDICATORS.forEach(indicator => {
-        const value = String(
-          row[headerMap[indicator]] || "Unknown"
-        ).trim();
+    const isAllowedOrigin =
+      origin === "https://script.google.com" ||
+      /^https:\/\/([a-z0-9-]+\.)*script\.googleusercontent\.com$/i.test(origin);
 
-        app.indicators[indicator] =
-          ["Yes", "No", "Unknown"].includes(value)
-            ? value
-            : "Unknown";
-      });
+    if (!isAllowedOrigin) return;
 
-      const updatedIndex = headerMap["Last Updated"];
+    if (!event.data || typeof event.data !== "object") {
+      return;
+    }
 
-      app.lastUpdated = updatedIndex === undefined
-        ? ""
-        : formatDate_(row[updatedIndex]);
+    if (event.data.type !== "STOPLOAN_SUBMISSION") {
+      return;
+    }
 
-      return app;
-    });
-}
+    if (!pendingSubmission) return;
 
+    resetSubmissionButton();
 
-function cleanPublicValue_(value) {
-  if (value === null || value === undefined) return "";
-  return String(value).trim();
-}
+    if (event.data.success) {
+      const count = Number(event.data.appCount || 0);
 
+      showMessage(
+        "Thank you. Your submission has been received for manual review" +
+        (count ? " (" + count + " loan app(s))." : ".") +
+        " It will not be published automatically.",
+        "success"
+      );
 
-function formatDate_(value) {
-  if (!value) return "";
+      form.reset();
+      body.innerHTML = "";
+      appCount = 0;
 
-  if (value instanceof Date && !isNaN(value.getTime())) {
-    return Utilities.formatDate(
-      value,
-      Session.getScriptTimeZone(),
-      "yyyy-MM-dd HH:mm:ss"
-    );
-  }
+      addAppRow();
 
-  return String(value);
-}
+      // Reset the form timer for the next submission.
+      startedAt.value = Date.now().toString();
 
+    } else {
+      showMessage(
+        event.data.message ||
+        "We could not process your submission. Please try again.",
+        "error"
+      );
+    }
+  });
 
-/**
- * Manual test for public directory.
- */
-function testPublicDirectory() {
-  const data = getPublicDirectory_();
+  // Start with one blank loan app row.
+  addAppRow();
 
-  Logger.log("Public directory records: " + data.length);
-  Logger.log(JSON.stringify(data.slice(0, 2), null, 2));
+})();
+</script>
 
-  return data.length + " directory records found.";
-}
-
-
-/**
- * Manual test for Submissions schema.
- */
-function testSubmissionsSchema() {
-  const sheet = getSubmissionsSheet_();
-
-  Logger.log(
-    "Submissions columns: " + SUBMISSION_HEADERS.length
-  );
-
-  Logger.log(
-    "Actual sheet columns: " + sheet.getLastColumn()
-  );
-
-  return "Submissions schema checked. " +
-    SUBMISSION_HEADERS.length +
-    " headers are configured.";
-}
+</body>
+</html>
