@@ -250,6 +250,13 @@
       border: 1px solid #d5deea;
     }
 
+    /* Add app button below the app entries */
+    .add-app-bottom {
+      display: flex;
+      justify-content: flex-start;
+      margin: 15px 0;
+    }
+
     .field-label {
       display: block;
       font-weight: 700;
@@ -373,10 +380,6 @@
         align-items: flex-start;
       }
 
-      .section-heading button {
-        width: 100%;
-      }
-
       .table-instructions {
         margin-bottom: 12px;
       }
@@ -481,6 +484,14 @@
         font-size: 13px;
       }
 
+      .add-app-bottom {
+        margin: 15px 0 18px;
+      }
+
+      .add-app-bottom button {
+        width: 100%;
+      }
+
       .help-text {
         line-height: 1.5;
       }
@@ -574,10 +585,6 @@
           <h2>Loan App Details</h2>
           <p>Enter each loan app in a separate row.</p>
         </div>
-
-        <button type="button" class="secondary-btn" id="addAppBtn">
-          + Add Another Loan App
-        </button>
       </div>
 
       <p class="table-instructions">
@@ -594,6 +601,12 @@
           </thead>
           <tbody id="matrixBody"></tbody>
         </table>
+      </div>
+
+      <div class="add-app-bottom">
+        <button type="button" class="secondary-btn" id="addAppBtn">
+          + Add Another Loan App
+        </button>
       </div>
 
       <p class="help-text">
@@ -779,7 +792,7 @@
     CATEGORIES.forEach(category => {
       const cell = document.createElement("td");
 
-      // Mobile cards use this label beside each dropdown.
+      // Display the indicator name beside the dropdown on mobile.
       cell.dataset.label = category;
 
       const select = document.createElement("select");
