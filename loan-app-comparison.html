@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -685,10 +684,10 @@ dialog::backdrop{background:#10223899}
       </div>
 
       <div class="kpi">
-        <div class="kpi-top"><span class="kpi-icon">⚑</span></div>
-        <div class="kpi-number" id="misconductFlagCount">0</div>
-        <div class="kpi-label">Misconduct Flags</div>
-        <div class="kpi-note">Recorded flags; not a risk score</div>
+        <div class="kpi-top"><span class="kpi-icon">●</span></div>
+        <div class="kpi-number" id="moderateCount">0</div>
+        <div class="kpi-label">Moderate Risk</div>
+        <div class="kpi-note">Based on published assessments</div>
       </div>
     </div>
   </section>
@@ -960,11 +959,6 @@ function getVector(item, vectorId) {
   return (item?.riskAssessment?.vectors || []).find(v => v.id === vectorId) || null;
 }
 
-function getFlags(item) {
-  const flags = item?.riskAssessment?.misconductFlags;
-  return Array.isArray(flags) ? flags : [];
-}
-
 function formatDate(value) {
   if (!value) return "Not available";
 
@@ -1015,10 +1009,6 @@ function normalizeApplication(record) {
 
   app.riskAssessment.vectors = Array.isArray(app.riskAssessment.vectors)
     ? app.riskAssessment.vectors
-    : [];
-
-  app.riskAssessment.misconductFlags = Array.isArray(app.riskAssessment.misconductFlags)
-    ? app.riskAssessment.misconductFlags
     : [];
 
   return app;
@@ -1108,8 +1098,8 @@ async function loadDirectory() {
     );
 
     $("dataStatusText").textContent = allUnknown
-      ? `The published file contains ${applications.length} applications and ${categories.length} indicators. All indicators currently show Unknown, so records remain Not Assessed. This does not mean the apps are safe or unsafe.`
-      : `The published file contains ${applications.length} applications and ${categories.length} indicators. Ratings and coverage below reflect the published assessment data. Unknown is not treated as No.`;
+      ? `The published file contains ${applications.length} applications and ${categories.length} indicators. All indicators currently show Unknown. Under the current risk model, Unknown contributes zero to the score and is included in coverage. This does not establish that the apps are safe or unsafe.`
+      : `The published file contains ${applications.length} applications and ${categories.length} indicators. Ratings and coverage reflect the published assessment data. Unknown contributes zero to the score and is included in coverage.`;
 
   } catch (error) {
     console.error("Directory load failed:", error);
@@ -1139,11 +1129,9 @@ function updateOverview() {
   $("totalApps").textContent = applications.length;
   $("criticalCount").textContent = counts.Critical;
   $("highCount").textContent = counts.High;
+  $("moderateCount").textContent = counts.Moderate;
   $("unassessedCount").textContent = counts["Not Assessed"];
   $("donutTotal").textContent = applications.length;
-
-  $("misconductFlagCount").textContent =
-    applications.reduce((sum, item) => sum + getFlags(item).length, 0);
 
   const total = applications.length || 1;
   let cumulative = 0;
@@ -1239,7 +1227,7 @@ function updateOverview() {
     const detail = document.createElement("div");
     detail.className = "section-subtitle";
     detail.textContent =
-      `${assessed} of ${possible} possible indicator assessments · ${coverage}% coverage`;
+      `${assessed} of ${possible} possible indicator responses · ${coverage}% coverage`;
 
     left.append(name, track, detail);
 
@@ -1497,7 +1485,7 @@ function openDetails(item) {
   scoreLine.style.color = "#64748b";
 
   scoreLine.textContent =
-    `Overall score: ${score ?? "Not available"} · Assessment coverage: ${coverage ?? 0}%`;
+    `Overall score: ${score ?? "Not available"} · Response-field coverage: ${coverage ?? 0}%`;
 
   overall.appendChild(scoreLine);
   body.appendChild(overall);
@@ -1510,8 +1498,7 @@ function openDetails(item) {
     ["Bank / NBFC",item.bank],
     ["LSP",item.lsp],
     ["Last updated",formatDate(item.lastUpdated)],
-    ["Model version",item.riskAssessment.modelVersion || "Not available"],
-    ["Misconduct flags",String(getFlags(item).length)]
+    ["Model version",item.riskAssessment.modelVersion || "Not available"]
   ].forEach(([label,value]) => {
     const box = document.createElement("div");
     box.className = "detail-item";
@@ -1541,7 +1528,7 @@ function openDetails(item) {
     const name = document.createElement("span");
 
     name.textContent =
-      `${vector.id} – ${vector.name} · ${assessment.assessedIndicators ?? 0}/${assessment.totalIndicators ?? vector.indicators.length} assessed · ${assessment.coverage ?? 0}% coverage · Score ${assessment.score ?? "—"}`;
+      `${vector.id} – ${vector.name} · ${assessment.assessedIndicators ?? 0}/${assessment.totalIndicators ?? vector.indicators.length} responses · ${assessment.coverage ?? 0}% coverage · Score ${assessment.score ?? "—"}`;
 
     const rating = document.createElement("strong");
     rating.textContent = assessment.rating || "Not Assessed";
@@ -1549,25 +1536,6 @@ function openDetails(item) {
     row.append(name,rating);
     body.appendChild(row);
   });
-
-  const flagsHeading = document.createElement("h3");
-  flagsHeading.textContent = "Misconduct flags";
-  flagsHeading.style.marginTop = "20px";
-  body.appendChild(flagsHeading);
-
-  const flags = getFlags(item);
-
-  const flagsText = document.createElement("p");
-  flagsText.style.fontSize = "12px";
-
-  flagsText.textContent = flags.length
-    ? flags.map(flag => typeof flag === "string"
-        ? flag
-        : (flag.name || flag.label || JSON.stringify(flag))
-      ).join(" · ")
-    : "No misconduct flags are recorded in the current export.";
-
-  body.appendChild(flagsText);
 
   const observationsHeading = document.createElement("h3");
   observationsHeading.textContent = "Available observations";
@@ -1609,7 +1577,7 @@ function openDetails(item) {
   disclaimer.className = "info-banner";
 
   disclaimer.textContent =
-    "A borrower-reported indicator is not automatically an independently verified finding. Unknown means insufficient reviewed information and must not be interpreted as No. A score of zero with no assessed indicators remains Not Assessed.";
+    "A borrower-reported indicator is not automatically an independently verified finding. Under the current model, Unknown contributes zero to the score and is included in response-field coverage. A zero score should not be interpreted as proof that an application is safe.";
 
   body.appendChild(disclaimer);
 
