@@ -351,7 +351,6 @@
       <input type="hidden" name="categories" id="categories">
       <input type="hidden" name="form_started_at" id="form_started_at">
 
-      <!-- Spam protection field -->
       <div class="honeypot" aria-hidden="true">
         <label for="website_url">Leave this field empty</label>
         <input type="text" name="website_url" id="website_url" tabindex="-1" autocomplete="off">
@@ -427,19 +426,24 @@
       <h2 class="section-title">3. Incident Details</h2>
 
       <div class="field">
-        <label for="incident_date">Approximate Incident Date *</label>
+        <label for="incident_date">
+          Approximate Incident Date
+          <span class="optional">(Optional)</span>
+        </label>
         <input
           type="date"
           id="incident_date"
           name="incident_date"
-          required
         >
       </div>
 
       <div class="field">
-        <label for="ongoing">Is the issue still ongoing? *</label>
-        <select id="ongoing" name="ongoing" required>
-          <option value="">Select an option</option>
+        <label for="ongoing">
+          Is the issue still ongoing?
+          <span class="optional">(Optional)</span>
+        </label>
+        <select id="ongoing" name="ongoing">
+          <option value="">Prefer not to say</option>
           <option value="Yes">Yes</option>
           <option value="No">No</option>
           <option value="Not sure">Not sure</option>
@@ -447,18 +451,19 @@
       </div>
 
       <div class="field">
-        <label for="description">Describe Your Experience *</label>
+        <label for="description">
+          Describe Your Experience
+          <span class="optional">(Optional)</span>
+        </label>
         <textarea
           id="description"
           name="description"
-          minlength="20"
           maxlength="3000"
-          placeholder="Briefly explain what happened. Please avoid sharing personal or sensitive information."
-          required
+          placeholder="You may briefly explain what happened. This is optional."
         ></textarea>
         <div class="help">
-          Minimum 20 characters. Do not include phone numbers, addresses,
-          Aadhaar numbers, bank details, passwords or OTPs.
+          Do not include phone numbers, addresses, Aadhaar numbers,
+          bank details, passwords or OTPs.
         </div>
       </div>
 
@@ -503,7 +508,6 @@
 
 </main>
 
-<!-- Hidden iframe receives the Apps Script response -->
 <iframe
   name="submissionFrame"
   id="submissionFrame"
@@ -526,7 +530,6 @@
   const button = document.getElementById("submitButton");
   const message = document.getElementById("formMessage");
   const frame = document.getElementById("submissionFrame");
-
   const startedAt = document.getElementById("form_started_at");
 
   function setStartTime() {
@@ -589,12 +592,10 @@
 
   window.addEventListener("message", function(event) {
 
-    // Accept responses only from our submission iframe.
     if (event.source !== frame.contentWindow) {
       return;
     }
 
-    // Restrict the message origin to Google's Apps Script domains.
     const allowedOrigins = [
       "https://script.google.com",
       "https://script.googleusercontent.com"
