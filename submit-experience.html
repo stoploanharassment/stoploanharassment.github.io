@@ -250,7 +250,6 @@
       border: 1px solid #d5deea;
     }
 
-    /* Add app button below the app entries */
     .add-app-bottom {
       display: flex;
       justify-content: flex-start;
@@ -710,7 +709,12 @@
     "Home visit – Non-metro",
     "Workplace visit",
     "Fake legal notice / court summons",
-    "Fake police / arrest threats"
+    "Fake police / arrest threats",
+    "Demand Notice",
+    "Legal Notice from Advocate",
+    "Arbitration Notice",
+    "Conciliation Notice",
+    "Court Summons / Notice"
   ];
 
   const form = document.getElementById("experienceForm");
@@ -735,7 +739,7 @@
   appsPayload.id = "appsPayload";
   form.appendChild(appsPayload);
 
-  // Create the 22 indicator columns for desktop.
+  // Create the 27 indicator columns for desktop.
   CATEGORIES.forEach(category => {
     const th = document.createElement("th");
     th.textContent = category;
