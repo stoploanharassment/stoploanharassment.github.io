@@ -445,10 +445,16 @@ button{
 
 .match-row label{
   margin:0;
-  font-weight:500
+  font-weight:500;
+  display:flex;
+  align-items:center;
+  gap:6px
 }
 
-.match-row input{width:auto}
+.match-row input{
+  width:auto;
+  margin:0
+}
 
 .active-filters{
   display:flex;
@@ -1127,8 +1133,16 @@ dialog::backdrop{background:#10223899}
 
       <div class="match-row">
         <strong style="font-size:12px">Match conditions:</strong>
-        <label><input type="radio" name="matchMode" value="any" checked> ANY selected condition (OR)</label>
-        <label><input type="radio" name="matchMode" value="all"> ALL selected conditions (AND)</label>
+
+        <label>
+          <input type="radio" name="matchMode" value="all" checked>
+          ALL selected conditions (AND)
+        </label>
+
+        <label>
+          <input type="radio" name="matchMode" value="any">
+          ANY selected condition (OR)
+        </label>
       </div>
 
       <div class="active-filters" id="activeFilters"></div>
@@ -1885,7 +1899,7 @@ function performSearch() {
   const mode =
     document.querySelector(
       'input[name="matchMode"]:checked'
-    )?.value || "any";
+    )?.value || "all";
 
   const filtered = applications.filter(item => {
     const searchable = normalize(
