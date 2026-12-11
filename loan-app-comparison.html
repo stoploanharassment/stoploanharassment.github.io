@@ -756,8 +756,9 @@ dialog::backdrop{background:#10223899}
         <div>
           <label for="sortFilter">Sort by</label>
           <select id="sortFilter">
-            <option value="name">App name A–Z</option>
+            <option value="score" selected>Risk score – High to low</option>
             <option value="risk">Risk classification</option>
+            <option value="name">App name A–Z</option>
           </select>
         </div>
 
@@ -891,6 +892,7 @@ dialog::backdrop{background:#10223899}
 const DATA_URL = "loan-app-public-directory.json";
 
 const RISK_LEVELS = ["Critical", "High", "Moderate", "Low", "Very Low", "Not Assessed"];
+
 const RISK_COLORS = {
   "Critical":"#b42318",
   "High":"#c56b13",
@@ -904,10 +906,12 @@ let categories = [];
 let vectors = [];
 let applications = [];
 let exportedAt = "";
+
 const activeFilters = [];
 let nextFilterId = 1;
 
 const $ = id => document.getElementById(id);
+
 const tableBody = $("tableBody");
 const searchInput = $("searchInput");
 const riskFilter = $("riskFilter");
@@ -932,6 +936,17 @@ function safeRisk(item) {
   return RISK_LEVELS.includes(value) ? value : "Not Assessed";
 }
 
+function getOverallScore(item) {
+  const rating = safeRisk(item);
+
+  // Not Assessed must always remain at the bottom.
+  if (rating === "Not Assessed") return null;
+
+  const score = Number(item?.riskAssessment?.overallScore);
+
+  return Number.isFinite(score) ? score : null;
+}
+
 function badgeClass(value) {
   return String(value || "Not Assessed").toLowerCase().replace(/\s+/g, "-");
 }
@@ -952,37 +967,59 @@ function getFlags(item) {
 
 function formatDate(value) {
   if (!value) return "Not available";
+
   const date = new Date(value);
+
   if (!Number.isNaN(date.getTime()) && /^\d{4}-\d{2}-\d{2}/.test(String(value))) {
-    return date.toLocaleDateString("en-IN", {day:"2-digit", month:"short", year:"numeric"});
+    return date.toLocaleDateString("en-IN", {
+      day:"2-digit",
+      month:"short",
+      year:"numeric"
+    });
   }
+
   return String(value);
 }
 
 function unwrapPayload(payload) {
   let data = payload;
+
   if (data?.data && typeof data.data === "object") data = data.data;
   if (data?.result && typeof data.result === "object") data = data.result;
-  if (Array.isArray(data)) return { applications:data, categories:[], riskModel:null };
+
+  if (Array.isArray(data)) {
+    return {applications:data, categories:[], riskModel:null};
+  }
+
   return data || {};
 }
 
 function normalizeApplication(record) {
   const app = {...record};
+
   app.app = String(record.app || record.appName || record.name || "Unnamed application");
   app.bank = record.bank ?? record.nbfc ?? "Not specified";
   app.lsp = record.lsp ?? "Not specified";
-  app.indicators = record.indicators && typeof record.indicators === "object" ? record.indicators : {};
-  app.riskAssessment = record.riskAssessment && typeof record.riskAssessment === "object" ? record.riskAssessment : {};
+
+  app.indicators = record.indicators && typeof record.indicators === "object"
+    ? record.indicators
+    : {};
+
+  app.riskAssessment = record.riskAssessment && typeof record.riskAssessment === "object"
+    ? record.riskAssessment
+    : {};
 
   app.riskAssessment.overallRating = RISK_LEVELS.includes(app.riskAssessment.overallRating)
-    ? app.riskAssessment.overallRating : "Not Assessed";
+    ? app.riskAssessment.overallRating
+    : "Not Assessed";
 
   app.riskAssessment.vectors = Array.isArray(app.riskAssessment.vectors)
-    ? app.riskAssessment.vectors : [];
+    ? app.riskAssessment.vectors
+    : [];
 
   app.riskAssessment.misconductFlags = Array.isArray(app.riskAssessment.misconductFlags)
-    ? app.riskAssessment.misconductFlags : [];
+    ? app.riskAssessment.misconductFlags
+    : [];
 
   return app;
 }
@@ -990,9 +1027,12 @@ function normalizeApplication(record) {
 function showLoadError(message) {
   $("snapshotText").textContent = "Data file unavailable";
   $("dataStatusText").textContent = message;
+
   tableBody.replaceChildren();
+
   $("noResults").style.display = "block";
   $("noResults").textContent = "The published directory could not be loaded. Please try again later.";
+
   $("resultCount").textContent = "Directory data unavailable";
   $("totalApps").textContent = "—";
   $("donutTotal").textContent = "—";
@@ -1073,6 +1113,7 @@ async function loadDirectory() {
 
   } catch (error) {
     console.error("Directory load failed:", error);
+
     showLoadError(
       `Unable to load the published JSON file: ${error.message}. Check that loan-app-public-directory.json exists in the GitHub Pages root and contains valid JSON in the expected format.`
     );
@@ -1110,7 +1151,11 @@ function updateOverview() {
 
   RISK_LEVELS.forEach(level => {
     const degrees = counts[level] / total * 360;
-    stops.push(`${RISK_COLORS[level]} ${cumulative}deg ${cumulative + degrees}deg`);
+
+    stops.push(
+      `${RISK_COLORS[level]} ${cumulative}deg ${cumulative + degrees}deg`
+    );
+
     cumulative += degrees;
   });
 
@@ -1142,7 +1187,10 @@ function updateOverview() {
     row.addEventListener("click", () => {
       riskFilter.value = level;
       performSearch();
-      document.querySelector(".database-card").scrollIntoView({behavior:"smooth"});
+
+      document.querySelector(".database-card").scrollIntoView({
+        behavior:"smooth"
+      });
     });
 
     legend.appendChild(row);
@@ -1156,6 +1204,7 @@ function updateOverview() {
 
     const assessed = applications.reduce((sum, item) => {
       const assessment = getVector(item, vector.id);
+
       return sum + (Number(assessment?.assessedIndicators) || 0);
     }, 0);
 
@@ -1223,7 +1272,9 @@ function renderFilterChips() {
 
     remove.addEventListener("click", () => {
       const index = activeFilters.findIndex(f => f.id === filter.id);
+
       if (index >= 0) activeFilters.splice(index, 1);
+
       renderFilterChips();
       performSearch();
     });
@@ -1244,50 +1295,115 @@ $("addFilter").addEventListener("click", () => {
     return;
   }
 
-  activeFilters.push({id:nextFilterId++, category, status});
+  activeFilters.push({
+    id:nextFilterId++,
+    category,
+    status
+  });
+
   renderFilterChips();
   performSearch();
 });
 
 $("clearFilters").addEventListener("click", () => {
   activeFilters.length = 0;
+
   searchInput.value = "";
   riskFilter.value = "";
-  sortFilter.value = "name";
+
+  // Reset to highest risk score first.
+  sortFilter.value = "score";
+
   emvFilter.value = "";
+
   renderFilterChips();
   performSearch();
 });
 
+/* =====================================================
+   RISK SORTING
+   1. Actual overall score, highest first.
+   2. Not Assessed always at the bottom.
+   3. Alphabetical order when scores are equal.
+===================================================== */
+
+function sortApplications(records) {
+  const sorted = [...records];
+
+  if (sortFilter.value === "name") {
+    return sorted.sort((a,b) =>
+      a.app.localeCompare(b.app)
+    );
+  }
+
+  if (sortFilter.value === "risk") {
+    return sorted.sort((a,b) => {
+      const rankA = RISK_LEVELS.indexOf(safeRisk(a));
+      const rankB = RISK_LEVELS.indexOf(safeRisk(b));
+
+      if (rankA !== rankB) return rankA - rankB;
+
+      const scoreA = getOverallScore(a);
+      const scoreB = getOverallScore(b);
+
+      if (scoreA !== null && scoreB !== null && scoreA !== scoreB) {
+        return scoreB - scoreA;
+      }
+
+      return a.app.localeCompare(b.app);
+    });
+  }
+
+  return sorted.sort((a,b) => {
+    const scoreA = getOverallScore(a);
+    const scoreB = getOverallScore(b);
+
+    // Not Assessed always goes last.
+    if (scoreA === null && scoreB !== null) return 1;
+    if (scoreA !== null && scoreB === null) return -1;
+
+    // Both assessed: highest numerical score first.
+    if (scoreA !== null && scoreB !== null && scoreA !== scoreB) {
+      return scoreB - scoreA;
+    }
+
+    // Equal scores: alphabetical order.
+    return a.app.localeCompare(b.app);
+  });
+}
+
 function performSearch() {
   const words = normalize(searchInput.value).match(/[a-z0-9]+/g) || [];
+
   const selectedRisk = riskFilter.value;
   const emvStatus = emvFilter.value;
-  const mode = document.querySelector('input[name="matchMode"]:checked')?.value || "any";
 
-  let filtered = applications.filter(item => {
+  const mode =
+    document.querySelector('input[name="matchMode"]:checked')?.value || "any";
+
+  const filtered = applications.filter(item => {
     const searchable = normalize(`${item.app} ${item.bank} ${item.lsp}`);
 
     const matchesSearch = words.every(word => searchable.includes(word));
     const matchesRisk = !selectedRisk || safeRisk(item) === selectedRisk;
     const matchesEMV = !emvStatus || getIndicator(item, "EMV") === emvStatus;
 
-    const matchesBehaviour = !activeFilters.length || (mode === "all"
-      ? activeFilters.every(f => getIndicator(item, f.category) === f.status)
-      : activeFilters.some(f => getIndicator(item, f.category) === f.status));
+    const matchesBehaviour = !activeFilters.length || (
+      mode === "all"
+        ? activeFilters.every(f =>
+            getIndicator(item, f.category) === f.status
+          )
+        : activeFilters.some(f =>
+            getIndicator(item, f.category) === f.status
+          )
+    );
 
     return matchesSearch && matchesRisk && matchesEMV && matchesBehaviour;
   });
 
-  if (sortFilter.value === "name") {
-    filtered.sort((a,b) => a.app.localeCompare(b.app));
-  } else {
-    filtered.sort((a,b) =>
-      RISK_LEVELS.indexOf(safeRisk(a)) - RISK_LEVELS.indexOf(safeRisk(b))
-    );
-  }
+  const sortedRecords = sortApplications(filtered);
 
-  renderTable(filtered);
+  renderTable(sortedRecords);
 }
 
 function createCell(label, content) {
@@ -1325,6 +1441,7 @@ function renderTable(records) {
 
     const assessed = vectors.filter(vector => {
       const rating = getVector(item, vector.id)?.rating;
+
       return rating && rating !== "Not Assessed";
     }).length;
 
@@ -1333,7 +1450,10 @@ function renderTable(records) {
       assessed ? `${assessed} of 5 assessed` : "Not Assessed"
     ));
 
-    tr.appendChild(createCell("Last Updated", formatDate(item.lastUpdated)));
+    tr.appendChild(createCell(
+      "Last Updated",
+      formatDate(item.lastUpdated)
+    ));
 
     const action = document.createElement("button");
     action.className = "details-btn";
@@ -1342,6 +1462,7 @@ function renderTable(records) {
     action.addEventListener("click", () => openDetails(item));
 
     tr.appendChild(createCell("Details", action));
+
     tableBody.appendChild(tr);
   });
 
@@ -1349,7 +1470,9 @@ function renderTable(records) {
     `Showing ${records.length} of ${applications.length} applications`;
 
   $("noResults").style.display = records.length ? "none" : "block";
-  $("noResults").textContent = "No matching applications found. Try changing your filters.";
+
+  $("noResults").textContent =
+    "No matching applications found. Try changing your filters.";
 }
 
 function openDetails(item) {
@@ -1372,6 +1495,7 @@ function openDetails(item) {
   const scoreLine = document.createElement("p");
   scoreLine.style.fontSize = "12px";
   scoreLine.style.color = "#64748b";
+
   scoreLine.textContent =
     `Overall score: ${score ?? "Not available"} · Assessment coverage: ${coverage ?? 0}%`;
 
@@ -1415,6 +1539,7 @@ function openDetails(item) {
     row.className = "vector-detail";
 
     const name = document.createElement("span");
+
     name.textContent =
       `${vector.id} – ${vector.name} · ${assessment.assessedIndicators ?? 0}/${assessment.totalIndicators ?? vector.indicators.length} assessed · ${assessment.coverage ?? 0}% coverage · Score ${assessment.score ?? "—"}`;
 
@@ -1434,6 +1559,7 @@ function openDetails(item) {
 
   const flagsText = document.createElement("p");
   flagsText.style.fontSize = "12px";
+
   flagsText.textContent = flags.length
     ? flags.map(flag => typeof flag === "string"
         ? flag
@@ -1451,6 +1577,7 @@ function openDetails(item) {
   const observations = document.createElement("p");
   observations.style.fontSize = "12px";
   observations.style.color = "#64748b";
+
   observations.textContent =
     item.keyFindings || item.observations ||
     "No detailed observations have been published for this application.";
@@ -1458,7 +1585,9 @@ function openDetails(item) {
   body.appendChild(observations);
 
   const indicatorsHeading = document.createElement("h3");
-  indicatorsHeading.textContent = `All ${categories.length} borrower exposure indicators`;
+  indicatorsHeading.textContent =
+    `All ${categories.length} borrower exposure indicators`;
+
   indicatorsHeading.style.marginTop = "20px";
   body.appendChild(indicatorsHeading);
 
@@ -1478,6 +1607,7 @@ function openDetails(item) {
 
   const disclaimer = document.createElement("p");
   disclaimer.className = "info-banner";
+
   disclaimer.textContent =
     "A borrower-reported indicator is not automatically an independently verified finding. Unknown means insufficient reviewed information and must not be interpreted as No. A score of zero with no assessed indicators remains Not Assessed.";
 
@@ -1486,10 +1616,14 @@ function openDetails(item) {
   $("detailsDialog").showModal();
 }
 
-$("closeModal").addEventListener("click", () => $("detailsDialog").close());
+$("closeModal").addEventListener("click", () => {
+  $("detailsDialog").close();
+});
 
 $("detailsDialog").addEventListener("click", event => {
-  if (event.target === $("detailsDialog")) $("detailsDialog").close();
+  if (event.target === $("detailsDialog")) {
+    $("detailsDialog").close();
+  }
 });
 
 searchInput.addEventListener("input", performSearch);
