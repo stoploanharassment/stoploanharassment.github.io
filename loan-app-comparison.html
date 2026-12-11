@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -107,7 +108,7 @@ h3{font-size:15px;color:var(--navy);margin:0}
 
 .kpi-grid{
   display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-columns:repeat(6,minmax(0,1fr));
   gap:13px
 }
 
@@ -677,16 +678,23 @@ dialog::backdrop{background:#10223899}
       </div>
 
       <div class="kpi">
-        <div class="kpi-top"><span class="kpi-icon">?</span></div>
-        <div class="kpi-number" id="unassessedCount">0</div>
-        <div class="kpi-label">Not Assessed</div>
-        <div class="kpi-note">Insufficient reviewed information</div>
-      </div>
-
-      <div class="kpi">
         <div class="kpi-top"><span class="kpi-icon">●</span></div>
         <div class="kpi-number" id="moderateCount">0</div>
         <div class="kpi-label">Moderate Risk</div>
+        <div class="kpi-note">Based on published assessments</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-icon">▼</span></div>
+        <div class="kpi-number" id="lowCount">0</div>
+        <div class="kpi-label">Low Risk</div>
+        <div class="kpi-note">Based on published assessments</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-icon">✓</span></div>
+        <div class="kpi-number" id="veryLowCount">0</div>
+        <div class="kpi-label">Very Low Risk</div>
         <div class="kpi-note">Based on published assessments</div>
       </div>
     </div>
@@ -1025,6 +1033,11 @@ function showLoadError(message) {
 
   $("resultCount").textContent = "Directory data unavailable";
   $("totalApps").textContent = "—";
+  $("criticalCount").textContent = "—";
+  $("highCount").textContent = "—";
+  $("moderateCount").textContent = "—";
+  $("lowCount").textContent = "—";
+  $("veryLowCount").textContent = "—";
   $("donutTotal").textContent = "—";
 }
 
@@ -1130,7 +1143,8 @@ function updateOverview() {
   $("criticalCount").textContent = counts.Critical;
   $("highCount").textContent = counts.High;
   $("moderateCount").textContent = counts.Moderate;
-  $("unassessedCount").textContent = counts["Not Assessed"];
+  $("lowCount").textContent = counts.Low;
+  $("veryLowCount").textContent = counts["Very Low"];
   $("donutTotal").textContent = applications.length;
 
   const total = applications.length || 1;
