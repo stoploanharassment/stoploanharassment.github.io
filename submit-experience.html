@@ -341,7 +341,6 @@
       text-decoration: none;
     }
 
-    /* Mobile layout: each app becomes a readable card. */
     @media (max-width: 700px) {
       main {
         margin-top: 25px;
@@ -659,7 +658,8 @@
   const ENDPOINT =
     "https://script.google.com/macros/s/AKfycbysjpC8BJI34pYIoT6fI9YTxSue3eCt0Ub7kPmEgNZ_4tF6SF1FAz2lLK6xO_b8Wsog/exec";
 
-  const RESPONSE_TIMEOUT_MS = 30000;
+  const POLL_INTERVAL_MS = 3000;
+  const MAX_POLL_TIME_MS = 90000;
 
   const CATEGORIES = [
     "Multiple calls to borrower",
@@ -699,8 +699,11 @@
 
   let appCount = 0;
   let pendingSubmission = false;
-  let responseTimer = null;
+  let pollTimer = null;
+  let pollStartedAt = 0;
+  let activeSubmissionId = null;
   let activeSubmitForm = null;
+  let jsonpCounter = 0;
 
   const startedAt = document.createElement("input");
   startedAt.type = "hidden";
@@ -708,7 +711,7 @@
   startedAt.value = Date.now().toString();
   form.appendChild(startedAt);
 
-  // Build the 27 indicator headings.
+  // Build all 27 indicator headings.
   CATEGORIES.forEach(category => {
     const th = document.createElement("th");
     th.textContent = category;
@@ -725,24 +728,66 @@
     });
   }
 
-  function clearResponseTimer() {
-    if (responseTimer !== null) {
-      clearTimeout(responseTimer);
-      responseTimer = null;
+  function clearPollTimer() {
+    if (pollTimer !== null) {
+      clearTimeout(pollTimer);
+      pollTimer = null;
     }
   }
 
-  function resetSubmissionButton() {
-    clearResponseTimer();
-
-    pendingSubmission = false;
-    submitBtn.disabled = false;
-    submitBtn.textContent = "Submit Experience";
-
+  function cleanupSubmitForm() {
     if (activeSubmitForm) {
       activeSubmitForm.remove();
       activeSubmitForm = null;
     }
+  }
+
+  function finishSubmission() {
+    clearPollTimer();
+
+    pendingSubmission = false;
+    activeSubmissionId = null;
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Submit Experience";
+
+    cleanupSubmitForm();
+  }
+
+  function makeSubmissionId() {
+    if (
+      window.crypto &&
+      window.crypto.randomUUID
+    ) {
+      return window.crypto.randomUUID();
+    }
+
+    if (
+      !window.crypto ||
+      !window.crypto.getRandomValues
+    ) {
+      throw new Error(
+        "Your browser cannot generate a secure submission ID. Please update your browser and try again."
+      );
+    }
+
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+    const hex = Array.from(bytes, byte =>
+      byte.toString(16).padStart(2, "0")
+    );
+
+    return (
+      hex.slice(0, 4).join("") + "-" +
+      hex.slice(4, 6).join("") + "-" +
+      hex.slice(6, 8).join("") + "-" +
+      hex.slice(8, 10).join("") + "-" +
+      hex.slice(10, 16).join("")
+    );
   }
 
   function addAppRow() {
@@ -879,6 +924,152 @@
     return apps;
   }
 
+  /**
+   * JSONP status check.
+   * This avoids cross-origin fetch restrictions.
+   */
+  function checkSubmissionStatus(submissionId) {
+    return new Promise((resolve, reject) => {
+      const callbackName =
+        "__slhStatusCallback" + (++jsonpCounter);
+
+      const script = document.createElement("script");
+
+      let completed = false;
+
+      const cleanup = () => {
+        if (completed) return;
+        completed = true;
+
+        clearTimeout(requestTimeout);
+
+        script.remove();
+
+        try {
+          delete window[callbackName];
+        } catch (error) {
+          window[callbackName] = undefined;
+        }
+      };
+
+      const requestTimeout = setTimeout(() => {
+        cleanup();
+        reject(new Error("Status check timed out."));
+      }, 12000);
+
+      window[callbackName] = result => {
+        cleanup();
+        resolve(result);
+      };
+
+      script.onerror = () => {
+        cleanup();
+        reject(new Error("Could not reach the submission service."));
+      };
+
+      const url = new URL(ENDPOINT);
+
+      url.searchParams.set("status", submissionId);
+      url.searchParams.set("callback", callbackName);
+      url.searchParams.set("_", Date.now().toString());
+
+      script.src = url.toString();
+      script.async = true;
+
+      document.body.appendChild(script);
+    });
+  }
+
+  /**
+   * Polls until the submission is saved, fails,
+   * or the maximum waiting time is reached.
+   */
+  async function pollSubmissionStatus(submissionId) {
+    if (
+      !pendingSubmission ||
+      activeSubmissionId !== submissionId
+    ) {
+      return;
+    }
+
+    if (Date.now() - pollStartedAt >= MAX_POLL_TIME_MS) {
+      finishSubmission();
+
+      showMessage(
+        "We could not confirm the submission within 90 seconds. " +
+        "Your submission may already have been saved. Please check " +
+        "before submitting again to avoid a duplicate.",
+        "error"
+      );
+
+      return;
+    }
+
+    try {
+      const result = await checkSubmissionStatus(submissionId);
+
+      if (
+        !pendingSubmission ||
+        activeSubmissionId !== submissionId
+      ) {
+        return;
+      }
+
+      if (result && result.found === true && result.success === true) {
+        const count = Number(result.appCount || 0);
+
+        finishSubmission();
+
+        showMessage(
+          "Thank you. Your submission has been received for manual review" +
+          (count ? " (" + count + " loan app(s))." : ".") +
+          " It will not be published automatically.",
+          "success"
+        );
+
+        form.reset();
+        body.innerHTML = "";
+        appCount = 0;
+
+        addAppRow();
+
+        startedAt.value = Date.now().toString();
+
+        return;
+      }
+
+      if (
+        result &&
+        result.found === true &&
+        result.success === false
+      ) {
+        finishSubmission();
+
+        showMessage(
+          result.message ||
+          "We could not process your submission. Please check your entries and try again.",
+          "error"
+        );
+
+        return;
+      }
+
+    } catch (error) {
+      // A temporary polling error does not mean the submission failed.
+      console.warn("Submission status check:", error.message);
+    }
+
+    if (
+      pendingSubmission &&
+      activeSubmissionId === submissionId
+    ) {
+      pollTimer = setTimeout(
+        () => pollSubmissionStatus(submissionId),
+        POLL_INTERVAL_MS
+      );
+    }
+  }
+
   document.getElementById("addAppBtn").addEventListener(
     "click",
     addAppRow
@@ -893,13 +1084,16 @@
       const apps = collectApps();
 
       if (!document.getElementById("consent").checked) {
-        throw new Error("Please provide consent before submitting.");
+        throw new Error(
+          "Please provide consent before submitting."
+        );
       }
 
       if (document.getElementById("website").value.trim() !== "") {
         throw new Error("Submission could not be processed.");
       }
 
+      const submissionId = makeSubmissionId();
       const appsJson = JSON.stringify(apps);
 
       const submitForm = document.createElement("form");
@@ -909,6 +1103,7 @@
       submitForm.style.display = "none";
 
       const fields = {
+        submission_id: submissionId,
         apps: appsJson,
         description: document.getElementById("description").value.trim(),
         consent: "Yes",
@@ -928,82 +1123,29 @@
       activeSubmitForm = submitForm;
 
       pendingSubmission = true;
+      activeSubmissionId = submissionId;
+      pollStartedAt = Date.now();
+
       submitBtn.disabled = true;
       submitBtn.textContent = "Submitting...";
 
       showMessage(
-        "Sending your information securely. Please wait for confirmation.",
+        "Your information is being submitted. We are checking for confirmation.",
         "success"
       );
 
-      responseTimer = setTimeout(() => {
-        if (!pendingSubmission) return;
+      // Start checking for the saved submission.
+      pollTimer = setTimeout(
+        () => pollSubmissionStatus(submissionId),
+        1500
+      );
 
-        resetSubmissionButton();
-
-        showMessage(
-          "We have not received confirmation from the submission service yet. " +
-          "Your submission may already have been saved. Please check before " +
-          "submitting again to avoid a duplicate.",
-          "error"
-        );
-      }, RESPONSE_TIMEOUT_MS);
-
+      // Send the actual submission to Apps Script.
       submitForm.submit();
 
     } catch (error) {
       showMessage(
         error.message || "Please check your entries and try again.",
-        "error"
-      );
-    }
-  });
-
-  // Receive the response sent by the Apps Script iframe.
-  window.addEventListener("message", event => {
-    const origin = event.origin;
-
-    const isAllowedOrigin =
-      origin === "https://script.google.com" ||
-      /^https:\/\/([a-z0-9-]+\.)*script\.googleusercontent\.com$/i.test(origin);
-
-    if (!isAllowedOrigin) return;
-
-    if (!event.data || typeof event.data !== "object") {
-      return;
-    }
-
-    if (event.data.type !== "STOPLOAN_SUBMISSION") {
-      return;
-    }
-
-    if (!pendingSubmission) return;
-
-    resetSubmissionButton();
-
-    if (event.data.success) {
-      const count = Number(event.data.appCount || 0);
-
-      showMessage(
-        "Thank you. Your submission has been received for manual review" +
-        (count ? " (" + count + " loan app(s))." : ".") +
-        " It will not be published automatically.",
-        "success"
-      );
-
-      form.reset();
-      body.innerHTML = "";
-      appCount = 0;
-
-      addAppRow();
-
-      // Reset the form timer for the next submission.
-      startedAt.value = Date.now().toString();
-
-    } else {
-      showMessage(
-        event.data.message ||
-        "We could not process your submission. Please try again.",
         "error"
       );
     }
