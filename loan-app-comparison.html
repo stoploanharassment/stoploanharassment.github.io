@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -308,16 +309,6 @@ h3{
 /* BORROWER EXPOSURE INSIGHTS */
 
 .insights-panel{padding:16px}
-
-.indicator-count{
-  background:#e2edff;
-  color:#173b69;
-  border-radius:20px;
-  padding:5px 12px;
-  font-size:11px;
-  font-weight:700;
-  white-space:nowrap
-}
 
 .insight-grid{
   display:grid;
@@ -1040,8 +1031,6 @@ dialog::backdrop{background:#10223899}
             Five categories of borrower exposure covered by this directory
           </div>
         </div>
-
-        <span class="indicator-count" id="indicatorCount">27 indicators</span>
       </div>
 
       <div class="insight-grid" id="insightGrid"></div>
@@ -1284,7 +1273,7 @@ const EXPOSURE_CATEGORIES = [
     title:"Legal Escalation",
     description:"Notices and coercive legal threats",
     icon:"⚖",
-    color:"#64748b"
+    color:"#d9574f"
   },
   {
     id:"V2",
@@ -1298,21 +1287,21 @@ const EXPOSURE_CATEGORIES = [
     title:"Data Misuse",
     description:"Contact scraping and identity misuse",
     icon:"◇",
-    color:"#d9574f"
+    color:"#8061a0"
   },
   {
     id:"V1",
     title:"Communication Abuse",
     description:"Calls, threats and messages",
     icon:"☎",
-    color:"#d9574f"
+    color:"#0868b8"
   },
   {
     id:"V3",
     title:"Physical Recovery",
     description:"Home and workplace visits",
     icon:"⌂",
-    color:"#edbd48"
+    color:"#64748b"
   }
 ];
 
@@ -1724,9 +1713,6 @@ function updateOverview() {
 ===================================================== */
 
 function updateExposureInsights() {
-  $("indicatorCount").textContent =
-    `${categories.length} indicators`;
-
   const container = $("insightGrid");
   container.replaceChildren();
 
