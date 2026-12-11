@@ -1,0 +1,665 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Loan App Harassment Comparison – India | Stop Loan Harassment</title>
+  <meta name="description" content="Compare loan applications, associated lending companies and reported recovery practices in India.">
+  <link rel="canonical" href="https://stoploanharassment.com/loan-app-comparison.html">
+
+  <style>
+    :root {
+      --navy: #102b46;
+      --teal: #087f8c;
+      --light: #f4f7fa;
+      --border: #dce3e9;
+      --text: #253444;
+      --muted: #647586;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--light);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--navy);
+      color: white;
+      padding: 20px 5%;
+    }
+
+    .brand {
+      max-width: 1400px;
+      margin: auto;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .brand span {
+      color: #59c3c8;
+    }
+
+    nav {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 5%;
+    }
+
+    nav div {
+      max-width: 1400px;
+      margin: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+    }
+
+    nav a {
+      color: var(--navy);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    nav a:hover {
+      color: var(--teal);
+    }
+
+    main {
+      max-width: 1400px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
+
+    h1 {
+      color: var(--navy);
+      font-size: 30px;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .intro {
+      color: var(--muted);
+      max-width: 900px;
+      margin-bottom: 25px;
+    }
+
+    .search-box {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin: 25px 0 18px;
+    }
+
+    .search-box label {
+      display: block;
+      color: var(--navy);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 13px 15px;
+      border: 1px solid #cbd5df;
+      border-radius: 7px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    #searchInput:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 2px rgba(8,127,140,.12);
+    }
+
+    .search-help {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 7px 0 0;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      margin: 18px 0;
+      font-size: 13px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .indicator {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .yes {
+      color: #9b2525;
+      background: #fde8e8;
+    }
+
+    .no {
+      color: #17643a;
+      background: #e4f5e9;
+    }
+
+    .unknown {
+      color: #596675;
+      background: #edf0f3;
+    }
+
+    .table-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 2500px;
+      width: max-content;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 12px 11px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      vertical-align: middle;
+      max-width: 190px;
+    }
+
+    th {
+      background: var(--navy);
+      color: white;
+      font-weight: 700;
+      min-width: 125px;
+      line-height: 1.4;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    th:first-child,
+    td:first-child {
+      min-width: 150px;
+      text-align: left;
+      font-weight: 700;
+      position: sticky;
+      left: 0;
+      z-index: 3;
+    }
+
+    th:first-child {
+      background: var(--navy);
+    }
+
+    td:first-child {
+      background: #f0f5f8;
+      color: var(--navy);
+    }
+
+    td:nth-child(2),
+    td:nth-child(3) {
+      min-width: 190px;
+      text-align: left;
+    }
+
+    td {
+      background: white;
+    }
+
+    tr:hover td {
+      background: #f5fafb;
+    }
+
+    tr:hover td:first-child {
+      background: #eaf2f6;
+    }
+
+    .empty {
+      display: none;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 25px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .notice {
+      margin-top: 22px;
+      padding: 17px;
+      background: #eaf3f6;
+      border-left: 4px solid var(--teal);
+      border-radius: 5px;
+      font-size: 13px;
+      color: #34495a;
+    }
+
+    .submit-section {
+      margin-top: 30px;
+      padding: 25px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      text-align: center;
+    }
+
+    .submit-section h2 {
+      color: var(--navy);
+      margin-top: 0;
+    }
+
+    .submit-button {
+      display: inline-block;
+      background: var(--teal);
+      color: white;
+      padding: 11px 22px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .submit-button:hover {
+      background: #066873;
+    }
+
+    footer {
+      background: var(--navy);
+      color: #dce7ef;
+      padding: 25px 5%;
+      margin-top: 45px;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    footer a {
+      color: white;
+      text-decoration: none;
+      margin: 0 8px;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        margin-top: 25px;
+        padding: 0 12px;
+      }
+
+      h1 {
+        font-size: 25px;
+      }
+
+      nav div {
+        gap: 13px;
+      }
+
+      .search-box {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">STOP LOAN <span>HARASSMENT</span></div>
+</header>
+
+<nav>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="index.html#loan-awareness">Loan Awareness</a>
+    <a href="index.html#your-rights">Your Rights</a>
+    <a href="report-harassment.html">Report Harassment</a>
+    <a href="stories.html">Community Stories</a>
+    <a href="index.html#contact">Contact</a>
+  </div>
+</nav>
+
+<main>
+
+  <h1>Loan App Harassment Comparison – India</h1>
+
+  <p class="intro">
+    Explore loan applications, their associated lending companies
+    and reported recovery practices. Search by application name,
+    Bank / NBFC name or LSP.
+  </p>
+
+  <section class="search-box">
+    <label for="searchInput">Search loan applications</label>
+    <input
+      type="search"
+      id="searchInput"
+      placeholder="Enter loan app, Bank / NBFC or LSP name..."
+      autocomplete="off"
+    >
+    <p class="search-help">
+      Example: NaukriLoans, Fintech Cloud, Ampire Finance
+    </p>
+  </section>
+
+  <div class="legend">
+    <strong>Indicator guide:</strong>
+    <span class="legend-item">
+      <span class="indicator yes">Yes</span> Report recorded
+    </span>
+    <span class="legend-item">
+      <span class="indicator no">No</span> No report currently recorded
+    </span>
+    <span class="legend-item">
+      <span class="indicator unknown">Unknown</span> Insufficient information
+    </span>
+  </div>
+
+  <div class="table-info">
+    <span id="resultCount">Showing 21 applications</span>
+    <span>Scroll horizontally to view all indicators →</span>
+  </div>
+
+  <div class="table-wrap">
+    <table id="comparisonTable">
+      <thead>
+        <tr id="tableHead"></tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="empty" id="noResults">
+    No matching applications found. Try another search.
+  </div>
+
+  <div class="notice">
+    <strong>Important information:</strong>
+    Lender associations may change and can differ between loan products
+    or individual borrowers. The lender named in the borrower's
+    Key Fact Statement (KFS) and sanction documents should be checked.
+    The LSP information below reflects the directory's current
+    classification based on information supplied to the website.
+    Harassment indicators reflect reports reviewed for this directory;
+    they are not a guarantee of every borrower's experience.
+  </div>
+
+  <section class="submit-section">
+    <h2>Have you experienced loan app harassment?</h2>
+    <p>
+      Share your experience to help other borrowers recognise
+      warning signs and make informed decisions.
+    </p>
+    <a class="submit-button" href="submit-experience.html">
+      Submit Your Experience
+    </a>
+    <p style="font-size:12px;color:#647586;margin-bottom:0;">
+      Every submission is reviewed before any information is considered
+      for publication.
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <p><strong>StopLoanHarassment.com</strong></p>
+  <p>Your debt does not take away your dignity.</p>
+  <p>
+    <a href="index.html">Home</a> |
+    <a href="report-harassment.html">Report Harassment</a> |
+    <a href="stories.html">Community Stories</a>
+  </p>
+  <p>Independent borrower awareness initiative. Not a financial or legal advisory service.</p>
+</footer>
+
+<script>
+  // Edit this list when adding or updating applications.
+  // Keep lender names subject to supporting-document verification.
+
+  const categories = [
+    "Multiple calls to borrower",
+    "Threatening calls",
+    "Abusive calls",
+    "Calls to references",
+    "Calls to non-reference contacts",
+    "Calls to family members",
+    "Calls to friends",
+    "Calls to office colleagues / HR",
+    "Calls to random people / UPI-linked numbers",
+    "EMV",
+    "EMV with Personal Details",
+    "WhatsApp harassment",
+    "WhatsApp group creation",
+    "Abusive / threatening messages",
+    "Contact list scraping / misuse",
+    "Image morphing",
+    "OTP bombing",
+    "Home visit – Metro",
+    "Home visit – Non-metro",
+    "Workplace visit",
+    "Fake legal notice / court summons",
+    "Fake police / arrest threats"
+  ];
+
+  const applications = [
+    {
+      app: "NaukriLoans",
+      nbfc: "Laxmi Infin Pvt. Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "Tejasloan",
+      nbfc: "Focus Industrial Resources Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "SalaryBaba",
+      nbfc: "Transactree Technologies Pvt. Ltd. (NBFC-P2P)",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "SalarySetu",
+      nbfc: "Ampire Finance Pvt. Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "Bigrockloan",
+      nbfc: "Panafic Industrials Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "DuniyaFinance",
+      nbfc: "Focus Industrial Resources Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "CredNidhi",
+      nbfc: "Pawansut Holdings Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "Dhanvarsa",
+      nbfc: "Naman Finlease Pvt. Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "Rupeeraftaar",
+      nbfc: "Naman Finlease Pvt. Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "FastSalary",
+      nbfc: "Pawansut Holdings Pvt. Ltd.; Ramchandra Leasing & Finance Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "SalaryBolt",
+      nbfc: "Shivji Finance and Investments Pvt. Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "SnapPaisa",
+      nbfc: "Ampire Finance Pvt. Ltd.; Decimus Financial Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "FundBhai",
+      nbfc: "Focus Industrial Resources Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "Quickoneloan",
+      nbfc: "Ampire Finance Pvt. Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "Fundb4salary",
+      nbfc: "Ampire Finance Pvt. Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "Funobaba",
+      nbfc: "U.Y. Fincorp Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "FundsBull",
+      nbfc: "Ampire Finance Pvt. Ltd.; Naman Finlease Pvt. Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "FundbyKhera",
+      nbfc: "Kanta Credits & Holdings Pvt. Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "Shublakmi",
+      nbfc: "ShubLakshmi Finance Private Limited",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "f1speedloan",
+      nbfc: "Ampire Finance Pvt. Ltd.",
+      lsp: "Fintech Cloud"
+    },
+    {
+      app: "Fatakpaisa",
+      nbfc: "Naman Financial Private Limited",
+      lsp: "Fintech Cloud"
+    }
+  ];
+
+  function createTable() {
+    const head = document.getElementById("tableHead");
+    const body = document.getElementById("tableBody");
+
+    head.innerHTML = "";
+
+    const fixedHeaders = [
+      "Loan App Name",
+      "Bank / NBFC",
+      "LSP"
+    ];
+
+    [...fixedHeaders, ...categories].forEach(category => {
+      const th = document.createElement("th");
+      th.textContent = category;
+      head.appendChild(th);
+    });
+
+    body.innerHTML = "";
+
+    applications.forEach(item => {
+      const tr = document.createElement("tr");
+
+      [item.app, item.nbfc, item.lsp].forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+
+      categories.forEach(() => {
+        const td = document.createElement("td");
+        const badge = document.createElement("span");
+
+        badge.className = "indicator unknown";
+        badge.textContent = "Unknown";
+
+        td.appendChild(badge);
+        tr.appendChild(td);
+      });
+
+      // Search only the three identity fields.
+      tr.dataset.search =
+        `${item.app} ${item.nbfc} ${item.lsp}`.toLowerCase();
+
+      body.appendChild(tr);
+    });
+  }
+
+  function searchApplications() {
+    const query = document
+      .getElementById("searchInput")
+      .value
+      .trim()
+      .toLowerCase();
+
+    const rows = document.querySelectorAll("#tableBody tr");
+    let visible = 0;
+
+    rows.forEach(row => {
+      const matches = row.dataset.search.includes(query);
+      row.style.display = matches ? "" : "none";
+
+      if (matches) visible++;
+    });
+
+    document.getElementById("resultCount").textContent =
+      `Showing ${visible} of ${applications.length} applications`;
+
+    document.getElementById("noResults").style.display =
+      visible === 0 ? "block" : "none";
+  }
+
+  createTable();
+
+  document
+    .getElementById("searchInput")
+    .addEventListener("input", searchApplications);
+</script>
+
+</body>
+</html>
