@@ -19,9 +19,7 @@
   --muted: #64748b;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -30,8 +28,6 @@ body {
   background: #f6f8fb;
   line-height: 1.5;
 }
-
-/* HEADER */
 
 header {
   background: var(--navy);
@@ -72,8 +68,6 @@ nav a:hover {
   text-decoration: underline;
 }
 
-/* MAIN CONTENT */
-
 main {
   max-width: 1500px;
   margin: 34px auto;
@@ -91,8 +85,6 @@ h1 {
   max-width: 900px;
   margin: 0 0 24px;
 }
-
-/* SEARCH */
 
 .search-panel {
   background: white;
@@ -145,19 +137,9 @@ h1 {
   display: inline-block;
 }
 
-.dot.yes {
-  background: #15966e;
-}
-
-.dot.no {
-  background: #64748b;
-}
-
-.dot.unknown {
-  background: #d69a27;
-}
-
-/* TABLE CONTROLS */
+.dot.yes { background: #15966e; }
+.dot.no { background: #64748b; }
+.dot.unknown { background: #d69a27; }
 
 .table-heading {
   display: flex;
@@ -225,39 +207,6 @@ h1 {
   margin: 0 0 9px;
 }
 
-/* API STATUS */
-
-.api-status {
-  padding: 12px 15px;
-  border-radius: 8px;
-  margin-bottom: 12px;
-  font-size: 13px;
-  display: none;
-}
-
-.api-status.loading {
-  display: block;
-  color: #34536b;
-  background: #eef5f8;
-  border: 1px solid #d5e5ed;
-}
-
-.api-status.error {
-  display: block;
-  color: #9b2c2c;
-  background: #fff1f1;
-  border: 1px solid #f0cccc;
-}
-
-.api-status.success {
-  display: block;
-  color: #176b50;
-  background: #effaf5;
-  border: 1px solid #ccebdc;
-}
-
-/* TABLE */
-
 .table-shell {
   background: white;
   border: 1px solid var(--border);
@@ -266,7 +215,6 @@ h1 {
   box-shadow: 0 3px 14px rgba(20,40,63,.04);
 }
 
-/* Horizontal scrolling container */
 .table-scroll {
   display: block;
   width: 100%;
@@ -289,8 +237,7 @@ table {
   font-size: 12px;
 }
 
-th,
-td {
+th, td {
   border-right: 1px solid #e6ebf0;
   border-bottom: 1px solid #e6ebf0;
   padding: 12px 10px;
@@ -317,46 +264,35 @@ td.app-name {
   color: var(--navy);
 }
 
-td.identity-cell {
-  text-align: left;
-}
+td.identity-cell { text-align: left; }
 
-/* STICKY FIRST THREE COLUMNS - DESKTOP */
-
-th.sticky-1,
-td.sticky-1 {
+th.sticky-1, td.sticky-1 {
   position: sticky;
   left: 0;
   min-width: 180px;
   width: 180px;
 }
 
-th.sticky-2,
-td.sticky-2 {
+th.sticky-2, td.sticky-2 {
   position: sticky;
   left: 180px;
   min-width: 190px;
   width: 190px;
 }
 
-th.sticky-3,
-td.sticky-3 {
+th.sticky-3, td.sticky-3 {
   position: sticky;
   left: 370px;
   min-width: 165px;
   width: 165px;
 }
 
-th.sticky-1,
-th.sticky-2,
-th.sticky-3 {
+th.sticky-1, th.sticky-2, th.sticky-3 {
   z-index: 8;
   background: #102238;
 }
 
-td.sticky-1,
-td.sticky-2,
-td.sticky-3 {
+td.sticky-1, td.sticky-2, td.sticky-3 {
   z-index: 3;
   background: white;
 }
@@ -367,37 +303,23 @@ tbody tr:nth-child(even) td.sticky-3 {
   background: #f8fafc;
 }
 
-/* INDICATOR STATUS */
-
-td.indicator {
-  font-weight: 700;
-}
+td.indicator { font-weight: 700; }
 
 td.yes {
   color: #087a56;
   background: #effaf5;
 }
 
-td.no {
-  color: #526174;
-}
+td.no { color: #526174; }
 
 td.unknown {
   color: #9a6b12;
   background: #fffbeb;
 }
 
-tbody tr:hover td {
-  background-color: #f0f6fa;
-}
-
-tbody tr:hover td.yes {
-  background: #e4f7ed;
-}
-
-tbody tr:hover td.unknown {
-  background: #fff5d9;
-}
+tbody tr:hover td { background-color: #f0f6fa; }
+tbody tr:hover td.yes { background: #e4f7ed; }
+tbody tr:hover td.unknown { background: #fff5d9; }
 
 tbody tr:hover td.sticky-1,
 tbody tr:hover td.sticky-2,
@@ -405,12 +327,7 @@ tbody tr:hover td.sticky-3 {
   background: #edf4f8;
 }
 
-th:last-child,
-td:last-child {
-  border-right: 0;
-}
-
-/* EMPTY SEARCH */
+th:last-child, td:last-child { border-right: 0; }
 
 .no-results {
   display: none;
@@ -419,8 +336,6 @@ td:last-child {
   color: var(--muted);
   background: white;
 }
-
-/* INFORMATION NOTE */
 
 .note {
   background: #eef5f8;
@@ -431,8 +346,6 @@ td:last-child {
   color: #34495e;
   font-size: 13px;
 }
-
-/* ACTION LINKS */
 
 .actions {
   display: flex;
@@ -452,15 +365,8 @@ td:last-child {
   font-weight: 700;
 }
 
-.action-link.secondary {
-  background: var(--teal);
-}
-
-.action-link:hover {
-  opacity: .9;
-}
-
-/* FOOTER */
+.action-link.secondary { background: var(--teal); }
+.action-link:hover { opacity: .9; }
 
 footer {
   background: var(--navy);
@@ -471,11 +377,7 @@ footer {
   margin-top: 45px;
 }
 
-footer a {
-  color: white;
-}
-
-/* MOBILE */
+footer a { color: white; }
 
 @media (max-width: 700px) {
   main {
@@ -483,31 +385,15 @@ footer a {
     margin-top: 24px;
   }
 
-  h1 {
-    font-size: 23px;
-  }
+  h1 { font-size: 23px; }
 
-  .header-inner {
-    align-items: flex-start;
-  }
+  .header-inner { align-items: flex-start; }
+  nav { gap: 11px; }
+  .table-heading { align-items: flex-start; }
+  .scroll-label { display: none; }
 
-  nav {
-    gap: 11px;
-  }
+  .mobile-scroll-hint { display: block; }
 
-  .table-heading {
-    align-items: flex-start;
-  }
-
-  .scroll-label {
-    display: none;
-  }
-
-  .mobile-scroll-hint {
-    display: block;
-  }
-
-  /* Enable touch-based horizontal scrolling */
   .table-scroll {
     display: block;
     width: 100%;
@@ -526,27 +412,16 @@ footer a {
     min-width: 2500px;
   }
 
-  /* Disable all three sticky columns on mobile */
-  th.sticky-1,
-  td.sticky-1,
-  th.sticky-2,
-  td.sticky-2,
-  th.sticky-3,
-  td.sticky-3 {
+  th.sticky-1, td.sticky-1,
+  th.sticky-2, td.sticky-2,
+  th.sticky-3, td.sticky-3 {
     position: static !important;
     left: auto !important;
   }
 
-  /* Keep the header readable on mobile */
-  th {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-  }
+  th { position: sticky; top: 0; z-index: 5; }
 
-  th.sticky-1,
-  th.sticky-2,
-  th.sticky-3 {
+  th.sticky-1, th.sticky-2, th.sticky-3 {
     position: static !important;
     z-index: 1;
   }
@@ -558,10 +433,7 @@ footer a {
 
 <header>
   <div class="header-inner">
-
-    <div class="brand">
-      StopLoanHarassment.com
-    </div>
+    <div class="brand">StopLoanHarassment.com</div>
 
     <nav>
       <a href="index.html">Home</a>
@@ -573,7 +445,6 @@ footer a {
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
     </nav>
-
   </div>
 </header>
 
@@ -628,9 +499,7 @@ footer a {
 
     <div class="scroll-controls">
 
-      <span class="scroll-label">
-        Scroll across indicators
-      </span>
+      <span class="scroll-label">Scroll across indicators</span>
 
       <button
         class="scroll-btn"
@@ -649,7 +518,6 @@ footer a {
       >›</button>
 
     </div>
-
   </div>
 
   <p class="mobile-scroll-hint">
@@ -659,10 +527,6 @@ footer a {
   <p class="table-count" id="resultCount">
     Loading directory...
   </p>
-
-  <div id="apiStatus" class="api-status loading" role="status">
-    Loading the latest loan app directory...
-  </div>
 
   <section class="table-shell">
 
@@ -723,7 +587,6 @@ footer a {
 <footer>
 
   <p><strong>StopLoanHarassment.com</strong></p>
-
   <p>Your debt does not take away your dignity.</p>
 
   <p>
@@ -732,9 +595,7 @@ footer a {
   </p>
 
   <p>
-    <a href="mailto:support@stoploanharassment.com">
-      Contact us
-    </a>
+    <a href="mailto:support@stoploanharassment.com">Contact us</a>
   </p>
 
 </footer>
@@ -742,15 +603,7 @@ footer a {
 <script>
 
 /* =====================================================
-   1. GOOGLE SHEETS PUBLIC API
-===================================================== */
-
-const API_URL =
-  "https://script.google.com/macros/s/AKfycbysjpC8BJI34pYIoT6fI9YTxSue3eCt0Ub7kPmEgNZ_4tF6SF1FAz2lLK6xO_b8Wsog/exec";
-
-
-/* =====================================================
-   2. HARASSMENT INDICATORS
+   1. HARASSMENT INDICATORS
 ===================================================== */
 
 const categories = [
@@ -780,14 +633,45 @@ const categories = [
 
 
 /* =====================================================
-   3. DIRECTORY DATA
+   2. STATIC DIRECTORY DATA
+
+   Last exported: 11 December 2026
+   Applications: 20
+
+   FUTURE UPDATE:
+   Replace the contents of this applications array
+   with the "applications" array from your latest
+   loan-app-public-directory.json export.
+
+   Do not replace the categories or rendering code.
 ===================================================== */
 
-let applications = [];
+const applications = [
+  { app: "NaukriLoans", bank: "Laxmi Infin Pvt. Ltd.", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "Tejasloan", bank: "Focus Industrial Resources Ltd.", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "SalaryBaba", bank: "Transactree Technologies Pvt. Ltd.", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "SalarySetu", bank: "Ampire Finance Pvt. Ltd.", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "Bigrockloan", bank: "Panafic Industrials Ltd.", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "DuniyaFinance", bank: "Focus Industrial Resources Ltd.", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "CredNidhi", bank: "Pawansut Holdings Ltd.", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "Dhanvarsa", bank: "Naman Finlease Pvt. Ltd. (verify KFS)", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "Rupeeraftaar", bank: "Naman Finlease Pvt. Ltd. (verify KFS)", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "FastSalary", bank: "Pawansut Holdings Pvt. Ltd.; Ramchandra Leasing & Finance Ltd.", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "SalaryBolt", bank: "Shivji Finance and Investments Pvt. Ltd.", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "SnapPaisa", bank: "Ampire Finance Pvt. Ltd.; Decimus Financial Ltd.", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "FundBhai", bank: "Focus Industrial Resources Ltd.", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "Quickoneloan", bank: "Ampire Finance Pvt. Ltd.", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "Fundb4salary", bank: "Ampire Finance Pvt. Ltd.", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "Funobaba", bank: "U.Y. Fincorp Ltd.", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "FundsBull", bank: "Ampire Finance Pvt. Ltd.; Naman Finlease Pvt. Ltd.", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "FundbyKhera", bank: "Kanta Credits & Holdings Pvt. Ltd.", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "Shublakmi", bank: "ShubLakshmi Finance Private Limited", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" },
+  { app: "Fatakpaisa", bank: "Naman Financial Private Limited (verify KFS)", lsp: "Fintech Cloud", lastUpdated: "12/11/2026" }
+];
 
 
 /* =====================================================
-   4. ELEMENT REFERENCES
+   3. ELEMENT REFERENCES
 ===================================================== */
 
 const tableHead = document.getElementById("tableHead");
@@ -795,24 +679,13 @@ const tableBody = document.getElementById("tableBody");
 const searchInput = document.getElementById("searchInput");
 const noResults = document.getElementById("noResults");
 const resultCount = document.getElementById("resultCount");
-const apiStatus = document.getElementById("apiStatus");
 const tableScroll = document.getElementById("tableScroll");
 const scrollLeftButton = document.getElementById("scrollLeft");
 const scrollRightButton = document.getElementById("scrollRight");
 
 
 /* =====================================================
-   5. API STATUS MESSAGE
-===================================================== */
-
-function setApiStatus(message, type) {
-  apiStatus.textContent = message;
-  apiStatus.className = "api-status " + type;
-}
-
-
-/* =====================================================
-   6. SEARCH NORMALISATION
+   4. SEARCH NORMALISATION
 ===================================================== */
 
 function normalizeSearch(value) {
@@ -825,187 +698,7 @@ function normalizeSearch(value) {
 
 
 /* =====================================================
-   7. MAP API RECORDS TO TABLE RECORDS
-===================================================== */
-
-function normalizeApplications(records) {
-
-  if (!Array.isArray(records)) {
-    throw new Error("The API returned an invalid applications list.");
-  }
-
-  return records.map(record => {
-
-    const indicators = {};
-
-    categories.forEach(category => {
-
-      const value = record.indicators
-        ? record.indicators[category]
-        : "Unknown";
-
-      indicators[category] =
-        ["Yes", "No", "Unknown"].includes(value)
-          ? value
-          : "Unknown";
-
-    });
-
-    return {
-      app: String(record.loanAppName || "").trim(),
-      bank: String(record.bankNbfc || "").trim(),
-      lsp: String(record.lsp || "").trim(),
-      indicators: indicators,
-      lastUpdated: record.lastUpdated || ""
-    };
-
-  }).filter(item => item.app);
-
-}
-
-
-/* =====================================================
-   8. LOAD DIRECTORY FROM GOOGLE SHEETS
-   Uses JSONP because the website is hosted on
-   GitHub Pages and the API is hosted on Google Apps Script.
-===================================================== */
-
-function loadDirectory() {
-
-  setApiStatus(
-    "Loading the latest loan app directory...",
-    "loading"
-  );
-
-  resultCount.textContent = "Loading directory...";
-
-  const callbackName = "receiveDirectoryData";
-
-  let finished = false;
-
-  const script = document.createElement("script");
-
-  let timeoutId;
-
-  function cleanup() {
-
-    if (timeoutId) {
-      clearTimeout(timeoutId);
-    }
-
-    if (script.parentNode) {
-      script.parentNode.removeChild(script);
-    }
-
-  }
-
-  function fail(message) {
-
-    if (finished) return;
-
-    finished = true;
-
-    cleanup();
-
-    setApiStatus(message, "error");
-
-    resultCount.textContent = "Directory could not be loaded.";
-
-    applications = [];
-
-    tableBody.replaceChildren();
-
-    noResults.style.display = "block";
-
-    noResults.textContent =
-      "The directory is temporarily unavailable. Please try again later.";
-
-    updateScrollButtons();
-
-  }
-
-  window[callbackName] = function(response) {
-
-    if (finished) return;
-
-    finished = true;
-
-    cleanup();
-
-    try {
-
-      if (!response || response.success !== true) {
-
-        throw new Error(
-          response && response.error
-            ? response.error
-            : "The API returned an unsuccessful response."
-        );
-
-      }
-
-      applications = normalizeApplications(response.applications);
-
-      createHeader();
-
-      performSearch();
-
-      setApiStatus(
-        "Directory successfully loaded. " +
-        applications.length +
-        " loan apps currently listed.",
-        "success"
-      );
-
-      if (applications.length === 0) {
-
-        noResults.style.display = "block";
-
-        noResults.textContent =
-          "No loan apps have been added to the public directory yet.";
-
-      }
-
-    } catch (error) {
-
-      fail("Unable to process directory data: " + error.message);
-
-    }
-
-    delete window[callbackName];
-
-  };
-
-  script.onerror = function() {
-
-    delete window[callbackName];
-
-    fail("Unable to connect to the directory. Please refresh the page.");
-
-  };
-
-  script.src =
-    API_URL +
-    "?callback=" +
-    encodeURIComponent(callbackName) +
-    "&_=" +
-    Date.now();
-
-  document.body.appendChild(script);
-
-  timeoutId = setTimeout(() => {
-
-    delete window[callbackName];
-
-    fail("The directory request timed out. Please refresh the page.");
-
-  }, 20000);
-
-}
-
-
-/* =====================================================
-   9. CREATE TABLE HEADINGS
+   5. CREATE TABLE HEADINGS
 ===================================================== */
 
 function createHeader() {
@@ -1047,7 +740,7 @@ function createHeader() {
 
 
 /* =====================================================
-   10. CREATE TABLE CELL
+   6. CREATE TABLE CELL
 ===================================================== */
 
 function createCell(value, className = "") {
@@ -1066,7 +759,7 @@ function createCell(value, className = "") {
 
 
 /* =====================================================
-   11. RENDER FILTERED TABLE
+   7. RENDER FILTERED TABLE
 ===================================================== */
 
 function renderFilteredTable(filtered) {
@@ -1091,18 +784,20 @@ function renderFilteredTable(filtered) {
 
     categories.forEach(category => {
 
-      const status = item.indicators[category] || "Unknown";
+      const rawStatus = item.indicators
+        ? item.indicators[category]
+        : "Unknown";
 
-      const validStatus = ["Yes", "No", "Unknown"].includes(status)
-        ? status
+      const status = ["Yes", "No", "Unknown"].includes(rawStatus)
+        ? rawStatus
         : "Unknown";
 
       const td = createCell(
-        validStatus,
-        `indicator ${validStatus.toLowerCase()}`
+        status,
+        `indicator ${status.toLowerCase()}`
       );
 
-      td.title = `${category}: ${validStatus}`;
+      td.title = `${category}: ${status}`;
 
       row.appendChild(td);
 
@@ -1126,10 +821,9 @@ function renderFilteredTable(filtered) {
 
 
 /* =====================================================
-   12. SEARCH FUNCTION
+   8. SEARCH FUNCTION
 
    Searches app, bank and LSP.
-   Supports partial words and multiple search terms.
 ===================================================== */
 
 function performSearch() {
@@ -1156,14 +850,14 @@ function performSearch() {
 
 
 /* =====================================================
-   13. SEARCH EVENT
+   9. SEARCH EVENT
 ===================================================== */
 
 searchInput.addEventListener("input", performSearch);
 
 
 /* =====================================================
-   14. HORIZONTAL SCROLL NAVIGATION
+   10. HORIZONTAL SCROLL NAVIGATION
 ===================================================== */
 
 function updateScrollButtons() {
@@ -1179,32 +873,23 @@ function updateScrollButtons() {
 
 }
 
-
 scrollLeftButton.addEventListener("click", () => {
 
   tableScroll.scrollBy({
-    left: -Math.max(
-      450,
-      tableScroll.clientWidth * 0.7
-    ),
+    left: -Math.max(450, tableScroll.clientWidth * 0.7),
     behavior: "smooth"
   });
 
 });
-
 
 scrollRightButton.addEventListener("click", () => {
 
   tableScroll.scrollBy({
-    left: Math.max(
-      450,
-      tableScroll.clientWidth * 0.7
-    ),
+    left: Math.max(450, tableScroll.clientWidth * 0.7),
     behavior: "smooth"
   });
 
 });
-
 
 tableScroll.addEventListener(
   "scroll",
@@ -1212,20 +897,15 @@ tableScroll.addEventListener(
   { passive: true }
 );
 
-
-window.addEventListener(
-  "resize",
-  updateScrollButtons
-);
+window.addEventListener("resize", updateScrollButtons);
 
 
 /* =====================================================
-   15. INITIALISE PAGE
+   11. INITIALISE STATIC PAGE
 ===================================================== */
 
 createHeader();
-
-loadDirectory();
+performSearch();
 
 </script>
 
