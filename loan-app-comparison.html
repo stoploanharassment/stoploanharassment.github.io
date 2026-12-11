@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -328,17 +327,16 @@ h3{
 }
 
 .insight-card{
-  padding:13px 9px 11px;
+  padding:16px 10px 14px;
   text-align:center;
   min-width:0;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:flex-start;
-  min-height:190px;
-  border-width:1px;
-  border-bottom-width:6px;
-  border-bottom-color:var(--vector-color,#94a3b8);
+  min-height:155px;
+  border:1px solid var(--border);
+  border-bottom:5px solid var(--vector-color,#94a3b8);
   transition:transform .15s ease,box-shadow .15s ease
 }
 
@@ -348,14 +346,14 @@ h3{
 }
 
 .insight-icon{
-  width:42px;
-  height:42px;
+  width:44px;
+  height:44px;
   border-radius:11px;
   display:grid;
   place-items:center;
   font-size:25px;
   font-weight:700;
-  margin-bottom:8px;
+  margin-bottom:10px;
   color:var(--vector-color,#64748b);
   background:#f1f5f9
 }
@@ -377,35 +375,6 @@ h3{
   color:#465b73;
   margin-top:6px;
   min-height:30px
-}
-
-.insight-score{
-  font-size:16px;
-  font-weight:800;
-  color:var(--navy);
-  margin-top:auto;
-  padding-top:9px
-}
-
-.insight-rating{
-  display:inline-block;
-  font-size:10px;
-  font-weight:700;
-  padding:3px 8px;
-  border-radius:20px;
-  margin-top:5px
-}
-
-.insight-app-count{
-  font-size:10px;
-  color:var(--muted);
-  margin-top:5px
-}
-
-.insight-order-note{
-  font-size:10px;
-  color:var(--muted);
-  margin-top:12px
 }
 
 /* SEARCH AND FILTERS */
@@ -843,7 +812,7 @@ dialog::backdrop{background:#10223899}
   .search-grid,.filter-builder{grid-template-columns:1fr}
 
   .insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .insight-card{min-height:180px}
+  .insight-card{min-height:155px}
   .insight-card:last-child{grid-column:1/-1}
 
   .detail-grid{grid-template-columns:1fr}
@@ -1068,7 +1037,7 @@ dialog::backdrop{background:#10223899}
         <div>
           <h2>Borrower Exposure Insights</h2>
           <div class="section-subtitle">
-            Categories ranked by the highest calculated vector score across published applications
+            Five categories of borrower exposure covered by this directory
           </div>
         </div>
 
@@ -1076,10 +1045,6 @@ dialog::backdrop{background:#10223899}
       </div>
 
       <div class="insight-grid" id="insightGrid"></div>
-
-      <div class="insight-order-note">
-        Category order and colour are based on published vector assessments. Each score shows the highest recorded score for that category across the directory, not an average.
-      </div>
     </div>
 
   </section>
@@ -1243,7 +1208,7 @@ dialog::backdrop{background:#10223899}
 
     A borrower report is not, by itself, an independently verified finding. Bank / NBFC details should be checked against the relevant Key Fact Statement (KFS) and loan documents. LSP details are based on the information currently recorded in this directory.
 
-    The Borrower Exposure Insights counts show distinct applications with at least one indicator marked Yes in the relevant category. They should not be interpreted as independently verified incidents.
+    The Borrower Exposure Insights section displays the five categories used to organise borrower exposure indicators. It does not display application-level scores or incident counts.
   </div>
 
   <div class="actions">
@@ -1301,43 +1266,53 @@ const RISK_COLORS = {
 };
 
 /*
-  Category colours are assigned from the actual vector
-  rating returned by the backend.
+  STATIC CATEGORY ORDER
 
-  Cards are sorted by the highest actual vector score
-  recorded for each category across all applications.
+  1. Legal Escalation
+  2. Workplace Exposure
+  3. Data Misuse
+  4. Communication Abuse
+  5. Physical Recovery
+
+  This order does not change based on risk scores,
+  ratings, or application reports.
 */
 
 const EXPOSURE_CATEGORIES = [
   {
-    id:"V1",
-    title:"Communication Abuse",
-    description:"Calls, threats and messages",
-    icon:"☎"
+    id:"V5",
+    title:"Legal Escalation",
+    description:"Notices and coercive legal threats",
+    icon:"⚖",
+    color:"#64748b"
   },
   {
     id:"V2",
     title:"Workplace Exposure",
     description:"Family, friends and HR contact",
-    icon:"♧"
-  },
-  {
-    id:"V3",
-    title:"Physical Recovery",
-    description:"Home and workplace visits",
-    icon:"⌂"
+    icon:"♧",
+    color:"#f08b36"
   },
   {
     id:"V4",
     title:"Data Misuse",
     description:"Contact scraping and identity misuse",
-    icon:"◇"
+    icon:"◇",
+    color:"#d9574f"
   },
   {
-    id:"V5",
-    title:"Legal Escalation",
-    description:"Notices and coercive legal threats",
-    icon:"⚖"
+    id:"V1",
+    title:"Communication Abuse",
+    description:"Calls, threats and messages",
+    icon:"☎",
+    color:"#d9574f"
+  },
+  {
+    id:"V3",
+    title:"Physical Recovery",
+    description:"Home and workplace visits",
+    icon:"⌂",
+    color:"#edbd48"
   }
 ];
 
@@ -1411,24 +1386,6 @@ function getIndicator(item, category) {
     : "Unknown";
 }
 
-/*
-  The backend returns each vector in this structure:
-
-  {
-    id,
-    name,
-    score,
-    rating,
-    coverage,
-    assessedIndicators,
-    totalIndicators,
-    yesCount,
-    noCount,
-    unknownCount,
-    reportedIndicators
-  }
-*/
-
 function getVector(item, vectorId) {
   return (item?.riskAssessment?.vectors || [])
     .find(v => v.id === vectorId) || null;
@@ -1447,70 +1404,6 @@ function getVectorIndicatorNames(vector) {
         "";
     })
     .filter(Boolean);
-}
-
-/*
-  Get the highest actual vector score across the published
-  applications for one category.
-
-  The score is not calculated again in this page.
-  It uses the score already calculated by the backend.
-*/
-
-function getVectorStats(vectorId) {
-  let highestScore = null;
-  let highestRating = "Not Assessed";
-  let appsWithYes = 0;
-
-  applications.forEach(item => {
-    const vector = getVector(item, vectorId);
-
-    if (!vector) return;
-
-    const score = Number(vector.score);
-
-    if (Number.isFinite(score)) {
-      if (highestScore === null || score > highestScore) {
-        highestScore = score;
-        highestRating = RISK_LEVELS.includes(vector.rating)
-          ? vector.rating
-          : "Not Assessed";
-      }
-    }
-
-    const reportedCount = Number(vector.yesCount);
-
-    if (Number.isFinite(reportedCount) && reportedCount > 0) {
-      appsWithYes++;
-    } else if (
-      !Number.isFinite(reportedCount) &&
-      Array.isArray(vector.reportedIndicators) &&
-      vector.reportedIndicators.length > 0
-    ) {
-      appsWithYes++;
-    } else if (
-      !Number.isFinite(reportedCount) &&
-      vector.reportedIndicators === undefined
-    ) {
-      const modelVector = vectors.find(v => v.id === vectorId);
-      const indicatorNames = getVectorIndicatorNames(modelVector);
-
-      if (
-        indicatorNames.length &&
-        indicatorNames.some(name =>
-          getIndicator(item, name) === "Yes"
-        )
-      ) {
-        appsWithYes++;
-      }
-    }
-  });
-
-  return {
-    score:highestScore,
-    rating:highestRating,
-    appsWithYes
-  };
 }
 
 function getReportedExposureLabels(item) {
@@ -1628,11 +1521,6 @@ function showLoadError(message) {
   $("donutTotal").textContent = "—";
 
   $("insightGrid").replaceChildren();
-
-  document.querySelectorAll(".insight-count")
-    .forEach(element => {
-      element.textContent = "— apps";
-    });
 }
 
 async function loadDirectory() {
@@ -1822,13 +1710,17 @@ function updateOverview() {
 /* =====================================================
    BORROWER EXPOSURE INSIGHTS
 
-   Categories are sorted by the highest actual vector
-   score across all published applications.
+   This section is static.
 
-   The number of apps is the number of applications
-   with at least one Yes indicator in that vector.
+   The category order is always:
+   V5 Legal Escalation
+   V2 Workplace Exposure
+   V4 Data Misuse
+   V1 Communication Abuse
+   V3 Physical Recovery
 
-   No category score is invented or recalculated here.
+   These cards do not display scores, ratings,
+   application counts, or dynamically ranked data.
 ===================================================== */
 
 function updateExposureInsights() {
@@ -1838,47 +1730,16 @@ function updateExposureInsights() {
   const container = $("insightGrid");
   container.replaceChildren();
 
-  const sortedCategories = EXPOSURE_CATEGORIES
-    .map((category, originalIndex) => ({
-      ...category,
-      originalIndex,
-      stats:getVectorStats(category.id)
-    }))
-    .sort((a,b) => {
-      const scoreA = a.stats.score;
-      const scoreB = b.stats.score;
-
-      if (scoreA === null && scoreB !== null) return 1;
-      if (scoreA !== null && scoreB === null) return -1;
-
-      if (
-        scoreA !== null &&
-        scoreB !== null &&
-        scoreA !== scoreB
-      ) {
-        return scoreB - scoreA;
-      }
-
-      // Keep the original V1–V5 order when scores tie.
-      return a.originalIndex - b.originalIndex;
-    });
-
-  sortedCategories.forEach(category => {
-    const rating = category.stats.rating;
-    const score = category.stats.score;
-    const color = RISK_COLORS[rating] || RISK_COLORS["Not Assessed"];
-
+  EXPOSURE_CATEGORIES.forEach(category => {
     const card = document.createElement("div");
     card.className = "insight-card";
-    card.style.setProperty("--vector-color", color);
-    card.style.borderColor = `${color}55`;
-    card.style.borderBottomColor = color;
+    card.style.setProperty("--vector-color", category.color);
 
     const icon = document.createElement("div");
     icon.className = "insight-icon";
     icon.textContent = category.icon;
-    icon.style.color = color;
-    icon.style.background = `${color}18`;
+    icon.style.color = category.color;
+    icon.style.background = `${category.color}18`;
 
     const title = document.createElement("div");
     title.className = "insight-title";
@@ -1888,31 +1749,7 @@ function updateExposureInsights() {
     description.className = "insight-description";
     description.textContent = category.description;
 
-    const scoreElement = document.createElement("div");
-    scoreElement.className = "insight-score";
-    scoreElement.textContent =
-      score === null ? "— / 10" : `${score} / 10`;
-
-    const ratingElement = document.createElement("span");
-    ratingElement.className = "insight-rating";
-    ratingElement.textContent = rating;
-    ratingElement.style.color = color;
-    ratingElement.style.background = `${color}20`;
-
-    const appCount = document.createElement("div");
-    appCount.className = "insight-app-count";
-    appCount.textContent =
-      `${category.stats.appsWithYes} apps with Yes reports`;
-
-    card.append(
-      icon,
-      title,
-      description,
-      scoreElement,
-      ratingElement,
-      appCount
-    );
-
+    card.append(icon, title, description);
     container.appendChild(card);
   });
 }
