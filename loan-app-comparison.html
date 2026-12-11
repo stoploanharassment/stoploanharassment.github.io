@@ -798,7 +798,6 @@ dialog::backdrop{background:#10223899}
           <select id="statusFilter">
             <option value="Yes">Yes</option>
             <option value="No">No</option>
-            <option value="Unknown">Unknown</option>
           </select>
         </div>
 
@@ -1529,42 +1528,8 @@ function openDetails(item) {
 
   body.appendChild(grid);
 
-  const vectorHeading = document.createElement("h3");
-  vectorHeading.textContent = "Five-vector risk assessment";
-  body.appendChild(vectorHeading);
-
-  vectors.forEach(vector => {
-    const assessment = getVector(item, vector.id) || {};
-
-    const row = document.createElement("div");
-    row.className = "vector-detail";
-
-    const name = document.createElement("span");
-
-    name.textContent =
-      `${vector.id} – ${vector.name} · ${assessment.assessedIndicators ?? 0}/${assessment.totalIndicators ?? vector.indicators.length} responses · ${assessment.coverage ?? 0}% coverage · Score ${assessment.score ?? "—"}`;
-
-    const rating = document.createElement("strong");
-    rating.textContent = assessment.rating || "Not Assessed";
-
-    row.append(name,rating);
-    body.appendChild(row);
-  });
-
-  const observationsHeading = document.createElement("h3");
-  observationsHeading.textContent = "Available observations";
-  observationsHeading.style.marginTop = "20px";
-  body.appendChild(observationsHeading);
-
-  const observations = document.createElement("p");
-  observations.style.fontSize = "12px";
-  observations.style.color = "#64748b";
-
-  observations.textContent =
-    item.keyFindings || item.observations ||
-    "No detailed observations have been published for this application.";
-
-  body.appendChild(observations);
+  // The Five-vector risk assessment section has been removed.
+  // The Available observations section has been removed.
 
   const indicatorsHeading = document.createElement("h3");
   indicatorsHeading.textContent =
